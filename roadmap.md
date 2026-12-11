@@ -15,9 +15,12 @@ Rules: preserve member records, additive migrations only, privacy by default, no
 - [x] Add a CI guard against tracked environment files and switch CI to frozen Bun installs.
 - [x] Add focused Resource Hub URL/subject validation tests.
 - [x] Add Supabase migration source for atomic resource-suggestion review.
+- [x] Integrate the latest main-branch site-settings restriction and public RPC projection; inactive maintenance/announcement drafts are hidden.
+- [x] Preserve main-branch preview-auth storage hardening, database RPC types, and signup Terms checkbox placement.
 - [x] Add Supabase migration source restricting client event writes to failed sign-in events; allow the client’s explicit `user_id: null` field while the RLS policy rejects any account attribution. Browser product activity writes remain disabled.
 - [x] Add Supabase migration source forcing new achievement awards to local-only `skipped` status; historical statuses are preserved.
 - [x] Add Supabase and Drizzle migration source protecting `email`, `is_demo`, and suspension metadata from member self-service edits.
+- [x] Merge the latest main-branch Drizzle migration history and site-settings access regression test into the release branch.
 - [x] Confirm source already contains grouped admin navigation, mobile admin drawer, date-range metrics, separate study/wasted-time reporting, student detail, audit views, and browser-local O/L/A/L admin previews.
 
 ## Still required before 1.0 can be called release-ready
