@@ -274,12 +274,6 @@ function AuthPage() {
             <p role="status" className="py-6 text-center text-sm text-muted-foreground">Checking account options…</p>
           ) : mode !== "forgot" ? (
             <>
-              {mode === "up" ? (
-                <label className="mb-4 flex items-start gap-2 text-sm text-muted-foreground">
-                  <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-primary" />
-                  <span>I accept the <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy Policy</Link>. </span>
-                </label>
-              ) : null}
               {googleAuthAvailable(mode, authSettings) ? (
                 <Button
                   type="button"
@@ -374,6 +368,13 @@ function AuthPage() {
                   }}
                   autoComplete={mode === "in" ? "current-password" : "new-password"}
                 />
+              ) : null}
+
+              {mode === "up" ? (
+                <label className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-primary" />
+                  <span>I accept the <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy Policy</Link>.</span>
+                </label>
               ) : null}
 
               {error ? (
