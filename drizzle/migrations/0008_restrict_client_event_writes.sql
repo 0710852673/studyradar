@@ -16,7 +16,7 @@ REVOKE INSERT, UPDATE, DELETE ON TABLE public.security_events FROM PUBLIC, anon,
 REVOKE INSERT (user_id, kind, severity, email, detail, user_agent, path)
   ON TABLE public.security_events FROM PUBLIC, anon, authenticated;
 
-GRANT INSERT (kind, severity, email, detail, user_agent, path)
+GRANT INSERT (user_id, kind, severity, email, detail, user_agent, path)
   ON TABLE public.security_events TO anon, authenticated;
 
 CREATE POLICY "clients record limited auth failure events"
