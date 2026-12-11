@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: study-radar-checks-${{ github.workflow }}-${{ github.ref }}
@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref }}
       - name: Block tracked environment files
         shell: bash
         run: |
@@ -33,6 +35,18 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install dependencies and refresh lockfile
         run: bun install
+      - name: Commit regenerated Bun lockfile
+        if: github.event_name == 'pull_request'
+        env:
+          RELEASE_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if ! git diff --quiet -- bun.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bun.lock
+            git commit -m "chore: sync Bun lockfile"
+            git push origin "HEAD:${RELEASE_BRANCH}"
+          fi
       - name: Capture dependency audit report
         shell: bash
         run: bun audit --json > dependency-audit.json || true
