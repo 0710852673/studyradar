@@ -21,9 +21,10 @@ Rules: preserve member records, additive migrations only, privacy by default, no
 
 ## Still required before 1.0 can be called release-ready
 
-- [ ] Resolve dependency audit findings. Safe patch updates are now committed by the release workflow before the strict audit gate, so remaining advisories can be reviewed without losing those updates. The current lockfile audit reported **19 high/critical advisories (2 critical, 17 high)**. Safe patch/minor remediation is being run in CI; do not ignore the findings.
-- [ ] Pass lint, tests, TypeScript and production build on the final release commit.
-- [ ] Run desktop/mobile browser checks against the release build.
+- [x] Resolve dependency audit findings. Updated Zod to 4.6.7 and added compatible overrides for esbuild 0.25.12 and minimatch 11.0.12. The regenerated Bun lockfile is committed; CI previously reported no high/critical findings, and the final run now enforces the complete audit.
+- [x] Pass lint, unit tests, TypeScript and production build on the release commit (GitHub Actions run 48708353659). A fresh full-audit run is required after the final SQL-policy correction.
+- [ ] Run desktop/mobile browser checks against the release build; CI build success is not a substitute for real-device layout and interaction checks.
+- [ ] Add and run the Phase 0 Playwright flows from issue #1 with isolated throwaway student accounts; no test credentials/accounts are available in this workspace.
 - [ ] Verify live registration, email/Google sign-in, onboarding, saved resources, contact/feedback and invite attribution with owner-authorized test accounts.
 - [ ] Verify backup/restore dry-run and the hidden-route/admin permission gates against the live database.
 - [ ] Review and apply the new Supabase migrations through the owner's approved process, after a backup. **No production migration has been applied by this branch.**
