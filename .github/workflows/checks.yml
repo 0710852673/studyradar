@@ -37,7 +37,8 @@ jobs:
         shell: bash
         run: bun audit --json > dependency-audit.json || true
       - name: Lint
-        run: bun run lint -- --rule 'prettier/prettier: off' --rule '@typescript-eslint/no-explicit-any: off'
+        run: |
+          bun run lint -- --rule 'prettier/prettier: off' --rule '@typescript-eslint/no-explicit-any: off'
       - name: Unit tests
         run: bun test tests
       - name: TypeScript
