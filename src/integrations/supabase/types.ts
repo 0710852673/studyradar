@@ -25,6 +25,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           achievement_id: string
           awarded_at?: string
@@ -57,6 +58,7 @@ export type Database = {
           entity_type: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -87,6 +89,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -118,6 +121,7 @@ export type Database = {
           topic: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -159,6 +163,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: string | null
@@ -207,6 +212,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -238,6 +244,7 @@ export type Database = {
           total: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date?: string
@@ -290,6 +297,7 @@ export type Database = {
           track: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -356,6 +364,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -375,6 +384,7 @@ export type Database = {
           referred_user_id: string
           referrer_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -408,6 +418,7 @@ export type Database = {
           url: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_response?: string | null
           category: string
@@ -463,6 +474,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -508,6 +520,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           href?: string | null
@@ -542,6 +555,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detail?: string | null
@@ -578,6 +592,7 @@ export type Database = {
           signups_enabled: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           announcement?: string | null
           announcement_active?: boolean
@@ -612,6 +627,7 @@ export type Database = {
           subject: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date?: string
@@ -638,6 +654,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -659,6 +676,7 @@ export type Database = {
           reason: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date?: string
@@ -683,7 +701,7 @@ export type Database = {
     }
     Functions: {
       award_my_eligible_achievements: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           achievement_id: string
           awarded_at: string
@@ -692,9 +710,12 @@ export type Database = {
           title: string
         }[]
       }
-      get_my_referral_code: { Args: never; Returns: string }
+      get_my_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_public_auth_settings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           google_login_enabled: boolean
           signups_enabled: boolean
