@@ -130,7 +130,7 @@ const SECTIONS: { h: string; p: string[]; list?: string[] }[] = [
   {
     h: "15. Your rights",
     p: [
-      "You may request access to, correction of, or deletion of your personal information, and may withdraw consent where processing is based on consent. Most of this can be done directly in the app; otherwise contact us and we will respond within a reasonable period. You may also complain to the relevant Sri Lankan data protection authority.",
+      "You may request access to, correction of, or deletion of your personal information, and may withdraw consent where processing is based on consent. You can edit some profile and study information in the app. For access, correction, export or deletion requests that are not available in current settings, contact us. Requests require identity verification and may be subject to security, backup and legal retention limits. You may also complain to the relevant Sri Lankan data protection authority.",
     ],
   },
   {
