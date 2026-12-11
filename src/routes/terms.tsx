@@ -102,7 +102,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "14. Data after termination",
     p: [
-      "When you delete your account, your profile and study records are removed from the live system. Copies may persist briefly in encrypted backups and in security or audit records retained for legitimate operational and legal purposes.",
+      "If an account-deletion request is approved and processed, its profile and study records are removed from the live system. Copies may persist briefly in encrypted backups and in security or audit records retained for legitimate operational and legal purposes.",
     ],
   },
   {
