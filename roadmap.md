@@ -15,14 +15,15 @@ Rules: preserve member records, additive migrations only, privacy by default, no
 - [x] Add a CI guard against tracked environment files and switch CI to frozen Bun installs.
 - [x] Add focused Resource Hub URL/subject validation tests.
 - [x] Add Supabase migration source for atomic resource-suggestion review.
-- [x] Add Supabase migration source restricting client event writes to failed sign-in events; browser product activity writes remain disabled.
+- [x] Add Supabase migration source restricting client event writes to failed sign-in events; allow the client’s explicit `user_id: null` field while the RLS policy rejects any account attribution. Browser product activity writes remain disabled.
 - [x] Add Supabase migration source forcing new achievement awards to local-only `skipped` status; historical statuses are preserved.
+- [x] Add Supabase and Drizzle migration source protecting `email`, `is_demo`, and suspension metadata from member self-service edits.
 - [x] Confirm source already contains grouped admin navigation, mobile admin drawer, date-range metrics, separate study/wasted-time reporting, student detail, audit views, and browser-local O/L/A/L admin previews.
 
 ## Still required before 1.0 can be called release-ready
 
 - [x] Resolve dependency audit findings. Updated Zod to 4.6.7 and added compatible overrides for esbuild 0.25.12 and minimatch 11.0.12. The regenerated Bun lockfile is committed; CI previously reported no high/critical findings, and the final run now enforces the complete audit.
-- [x] Pass lint, unit tests, TypeScript and production build on the release commit (GitHub Actions run 48708353659). A fresh full-audit run is required after the final SQL-policy correction.
+- [ ] Pass lint, unit tests, TypeScript, production build and full dependency audit on the final commit after the profile-metadata and auth-event policy corrections.
 - [ ] Run desktop/mobile browser checks against the release build; CI build success is not a substitute for real-device layout and interaction checks.
 - [ ] Add and run the Phase 0 Playwright flows from issue #1 with isolated throwaway student accounts; no test credentials/accounts are available in this workspace.
 - [ ] Verify live registration, email/Google sign-in, onboarding, saved resources, contact/feedback and invite attribution with owner-authorized test accounts.
