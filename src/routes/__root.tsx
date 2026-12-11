@@ -89,6 +89,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   },
   head: () => ({
     meta: [
+      { title: "Study Radar — Sri Lankan GCE O/L & A/L Study Tracker" },
+      { name: "description", content: "Plan study, track progress and understand your learning patterns with Study Radar, built for Sri Lankan GCE O/L and A/L students." },
+      { property: "og:site_name", content: "Study Radar" },
+      { property: "og:locale", content: "en_LK" },
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "author", content: "Study Radar" },

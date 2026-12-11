@@ -16,6 +16,7 @@ export const Route = createFileRoute("/help")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://studyradar.lovable.app/help" }],
   }),
   component: HelpPage,
 });

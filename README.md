@@ -1,430 +1,81 @@
-# StudyFlow Dashboard
+# Study Radar
 
-StudyOS - AI Powered GCE O/L & A/L Study Dashboard
+Study Radar is a study-planning and progress-tracking platform for Sri Lankan GCE Ordinary Level (O/L) and Advanced Level (A/L) students.
 
-Build a modern, responsive web application called StudyOS. The design should feel premium, minimal, and similar to Notion, Linear, or GitHub—not like an Excel spreadsheet.
+## Study Radar 1.0
 
-Goal
+The 1.0 release focuses on a reliable core study workspace:
 
-Create a personal study management system for Sri Lankan GCE O/L and GCE A/L students.
+- Account registration and sign-in, including optional Google sign-in.
+- Student profiles, exam pathways, subjects and daily study goals.
+- Study-session logging and separate wasted-time records.
+- Syllabus progress, marks, calendar, timer, streaks and achievements.
+- Personal progress and study analytics.
+- A curated Resource Hub, saved links, contact and feedback.
+- An administrator Control Centre for platform operations, student support, resource moderation, reports and backups.
+- Isolated browser-local O/L and A/L admin previews.
 
-The app should help students:
+Study Radar 1.0 does not send achievement emails or push notifications. Optional in-app page-visit and login tracking is disabled. Admin preview records stay in the current browser and are not written to the production database.
 
-Track study hours
+## Technology
 
-Monitor progress
+- React 19 and TypeScript
+- TanStack Start and TanStack Router
+- Vite and Tailwind CSS
+- Supabase Auth, Postgres, Row Level Security and Storage
+- Bun for dependency management, scripts and tests
 
-Analyze marks
+## Requirements
 
-Build consistency
+- Node.js 22 or later
+- Bun (current stable release)
 
-Stay motivated with visual analytics
+## Local development
 
-Predict exam readiness
+1. Clone the repository.
+2. Create a local environment file from the safe template:
 
-The experience should feel like a fitness tracker, but for studying.
+   ```sh
+   cp .env.example .env
+   ```
 
-Design Style
+3. Add your Supabase project URL and publishable key to `.env`.
+4. Install the exact locked dependencies and start the dev server:
 
-Dark mode by default
+   ```sh
+   bun install --frozen-lockfile
+   bun run dev
+   ```
 
-Modern cards
+## Environment variables
 
-Rounded corners
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Supabase URL used by the browser build |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Public/publishable Supabase key used by the browser |
+| `SUPABASE_URL` | Supabase URL used by server-side code |
+| `SUPABASE_PUBLISHABLE_KEY` | Publishable key used by server-side user-authenticated code |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only administrative key; never expose it to the browser or commit its value |
 
-Smooth animations
+Never commit `.env`, `.env.local`, or any file containing real credentials. The `.env.example` file contains placeholders only.
 
-Clean typography
-
-Minimal colors
-
-Mobile-first responsive
-
-Beautiful charts
-
-Fast UI
-
-Do NOT make it look like an Excel sheet.
-
-First Time Setup
-
-When a new user signs in, display an onboarding wizard.
-
-Step 1
-
-Choose Exam
-
-GCE A/L
-
-GCE O/L
-
-A/L Setup
-
-Select
-
-Exam Year
-
-Stream
-
-Choose exactly 3 subjects
-
-Daily Study Goal (hours)
-
-Weekly Goal
-
-Target Z-Score
-
-Examples of subjects:
-
-Physical Science
-
-Combined Maths
-
-Physics
-
-Chemistry
-
-ICT
-
-Commerce
-
-Accounting
-
-Economics
-
-Business Studies
-
-ICT
-
-Technology
-
-etc.
-
-Only the selected 3 subjects appear throughout the dashboard.
-
-O/L Setup
-
-Choose
-
-Exam Year
-
-Compulsory subjects
-
-Sinhala
-
-English
-
-Mathematics
-
-Science
-
-History
-
-Religion
-
-Then choose 3 optional subjects.
-
-Only these 9 subjects appear everywhere.
-
-Dashboard
-
-Home dashboard should include:
-
-Top cards
-
-Today's Study Hours
-
-Weekly Hours
-
-Monthly Hours
-
-Current Study Streak
-
-Study Score
-
-Exam Countdown
-
-Charts
-
-Weekly study trend
-
-Monthly trend
-
-Subject comparison
-
-Daily goal completion
-
-Subject cards
-
-Each subject shows
-
-Total Hours
-
-Weekly Hours
-
-Average
-
-Progress Bar
-
-Daily Study Logging
-
-The user should be able to log study within seconds.
-
-Select
-
-Subject
-
-Duration
-
-30 min
-
-45 min
-
-1 hour
-
-2 hours
-
-Custom
-
-Study Type
-
-Theory
-
-Revision
-
-Paper
-
-Class
-
-Assignment
-
-Optional Note
-
-Save.
-
-No complicated forms.
-
-Study Timer
-
-Include a built-in timer.
-
-Modes
-
-Stopwatch
-
-Pomodoro
-
-Countdown
-
-Allow the timer to automatically log completed study sessions.
-
-Analytics
-
-Show
-
-Weekly
-
-Monthly
-
-Yearly
-
-Subject-wise hours
-
-Average hours/day
-
-Best study day
-
-Most studied subject
-
-Least studied subject
-
-Consistency percentage
-
-Daily goal completion
-
-Marks Tracker
-
-Each subject should have a marks page.
-
-Store
-
-Exam Name
-
-Date
-
-Marks
-
-Total
-
-Percentage
-
-Display
-
-Average
-
-Highest
-
-Lowest
-
-Improvement trend
-
-Recent exams
-
-Use line charts.
-
-Revision Tracker
-
-Each lesson can have a status.
-
-Not Started
-
-Learning
-
-Revision 1
-
-Revision 2
-
-Mastered
-
-Progress bars should update automatically.
-
-Study Heatmap
-
-Create a GitHub-style contribution heatmap showing study activity across the year.
-
-More study = darker color.
-
-Calendar
-
-Monthly calendar view.
-
-Click any date to view
-
-Study hours
-
-Subjects studied
-
-Notes
-
-Papers completed
-
-Streak System
-
-Track
-
-Current streak
-
-Longest streak
-
-Missed days
-
-Display motivational milestones.
-
-Achievements
-
-Gamification.
-
-Examples
-
-First 10 Hours
-
-First 100 Hours
-
-7 Day Streak
-
-30 Day Streak
-
-500 Study Hours
-
-100 Papers Completed
-
-Forecast
-
-Calculate
-
-Current average study/day
-
-Estimated total study hours before exams
-
-Hours remaining
-
-Whether the student is on track
-
-Show insights like
-
-"At your current pace, you will complete approximately 720 study hours before your exam."
-
-Notifications
-
-Examples
-
-"You haven't studied Physics in 5 days."
-
-"You completed your daily goal."
-
-"You are behind your weekly target."
-
-Settings
-
-Allow users to change
-
-Daily Goal
-
-Weekly Goal
-
-Subjects
-
-Theme
-
-Notifications
-
-Exam Year
-
-Future Ready
-
-Structure the code so AI recommendations, cloud sync, leaderboards, and study groups can be added later.
-
-Technical Requirements
-
-React
-
-TypeScript
-
-Tailwind CSS
-
-Responsive design
-
-Reusable components
-
-Clean architecture
-
-Modern dashboard layout
-
-Beautiful charts
-
-Smooth animations
-
-Modular code
-
-Prioritize an exceptional user experience over adding too many features. Every action should require as few clicks as possible, and the interface should feel polished, intuitive, and enjoyable to use.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/38913383-a830-41bd-8862-e713ef9d6ab6).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Useful commands
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun run dev       # Local development
+bun run lint      # ESLint
+bun test tests    # Unit tests
+bunx tsc --noEmit # TypeScript check
+bun run build     # Production build
+bun audit --audit-level=high
 ```
+
+GitHub Actions runs the locked dependency install, dependency audit, lint, tests, TypeScript check and production build for pull requests targeting `main`.
+
+## Database changes
+
+Supabase SQL migrations live in `supabase/migrations`. Review migrations before applying them. Production migrations, data-retention changes, deployments and publication require an explicit owner-approved operation and an appropriate backup.
+
+## Release scope
+
+This repository is currently focused on completing Study Radar 1.0. Study Radar 2.0 work is deferred until the 1.0 release is stable, secure and verified.

@@ -19,6 +19,7 @@ export const Route = createFileRoute("/privacy")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://studyradar.lovable.app/privacy" }],
   }),
   component: PrivacyPage,
 });
@@ -69,13 +70,14 @@ const SECTIONS: { h: string; p: string[]; list?: string[] }[] = [
   {
     h: "5. Why we use it",
     p: [
-      "To create and secure your account; to store and display your study data; to calculate streaks, analytics and progress; to detect abuse and protect the platform; to fix bugs; to respond to your support reports; and to understand aggregate usage so the product can improve.",
+      "To create and secure your account; to store and display your study data; to calculate your personal streaks, analytics and progress; to detect abuse and protect the platform; to fix bugs; and to respond to your support reports. Aggregate site-traffic reporting is provided separately by the hosting platform as described below.",
     ],
   },
   {
-    h: "6. Essential processing and optional choices",
+    h: "6. Automated validation and essential telemetry",
     p: [
-      "Account authentication, saving your study records, and essential security processing are needed to deliver the Service. Study Radar currently has no optional in-app activity tracking switch or browser-based product activity collection. Qualified Sri Lankan privacy review is still needed, including applicable legal grounds and protections for minors; we do not claim legal compliance.",
+      "Signup and account forms use automated input validation to check required fields, email formatting and basic password requirements before submission. The authentication provider performs its own validation and credential handling. Study Radar does not send signup details or passwords to an AI model, and passwords are not written to application telemetry.",
+      "For service reliability and account security, the app may record authentication event types and outcomes, the email entered during a failed sign-in, limited error details, browser user-agent information and the page path. These operational records are not optional product analytics and are used to diagnose failures and protect accounts. Application-level IP event logging is disabled; infrastructure and authentication providers may still process network information, including IP addresses, as part of delivering and protecting their services. Qualified Sri Lankan privacy review is still needed, including applicable legal grounds and protections for minors; we do not claim legal compliance.",
     ],
   },
   {
@@ -93,7 +95,7 @@ const SECTIONS: { h: string; p: string[]; list?: string[] }[] = [
   {
     h: "9. Product and site analytics",
     p: [
-      "Study Radar currently does not collect optional page-visit or login analytics through its browser app code. The previous Profile privacy switch has been removed and new client-side device_events tracking is disabled. Site traffic reporting is provided separately by the hosting platform to the site owner in aggregate form, including visitor and page-view counts, popular pages, traffic sources, device classes and country-level summaries. The hosting provider may process network information to produce and operate these reports; we do not promise that provider-side analytics contains no IP-derived or location information.",
+      "Study Radar does not currently run optional browser-based product analytics or signup analytics, and the signup form contains no analytics opt-in control. Essential authentication and security telemetry described above remains enabled where needed for service operation. Site traffic reporting is provided separately by the hosting platform to the site owner in aggregate form, including visitor and page-view counts, popular pages, traffic sources, device classes and country-level summaries. The hosting provider may process network information to produce and operate these reports; we do not promise that provider-side analytics contains no IP-derived or location information.",
       "Historical device activity records are not deleted by disabling new tracking. Some older records may contain account identifiers, email, IP address or location fields. Essential authentication and security processing remains separate from product analytics and is not controlled by a student-facing analytics switch.",
     ],
   },
@@ -130,7 +132,7 @@ const SECTIONS: { h: string; p: string[]; list?: string[] }[] = [
   {
     h: "15. Your rights",
     p: [
-      "You may request access to, correction of, or deletion of your personal information, and may withdraw consent where processing is based on consent. Most of this can be done directly in the app; otherwise contact us and we will respond within a reasonable period. You may also complain to the relevant Sri Lankan data protection authority.",
+      "You may request access to, correction of, or deletion of your personal information, and may withdraw consent where processing is based on consent. You can edit some profile and study information in the app. For access, correction, export or deletion requests that are not available in current settings, contact us. Requests require identity verification and may be subject to security, backup and legal retention limits. You may also complain to the relevant Sri Lankan data protection authority.",
     ],
   },
   {
@@ -159,7 +161,7 @@ function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Updated 11 November 2026 · Study Radar, Sri Lanka
+          Updated 11 December 2026 · Study Radar, Sri Lanka
         </p>
 
         <div className="mt-10 space-y-8">

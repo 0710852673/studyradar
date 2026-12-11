@@ -47,8 +47,12 @@ BEGIN
   IF v_actor IS NULL OR NOT public.has_role(v_actor, 'admin') THEN
     RAISE EXCEPTION 'Administrator access required';
   END IF;
-  IF p_decision NOT IN ('approved', 'rejected') THEN
+  IF p_decision IS NULL OR p_decision NOT IN ('approved', 'rejected') THEN
     RAISE EXCEPTION 'Invalid review decision';
+  END IF;
+
+  IF p_response IS NOT NULL AND char_length(p_response) > 500 THEN
+    RAISE EXCEPTION 'Review response is too long';
   END IF;
 
   SELECT * INTO v_suggestion
@@ -93,5 +97,6 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.review_resource_suggestion(uuid, text, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.review_resource_suggestion(uuid, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.review_resource_suggestion(uuid, text, text) TO service_role;

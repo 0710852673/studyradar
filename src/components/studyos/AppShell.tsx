@@ -13,7 +13,6 @@ import {
   Shield,
   Timer,
   Trophy,
-  User,
   MessageSquare,
   LibraryBig,
 } from "lucide-react";
@@ -33,7 +32,6 @@ const PRIMARY = [
   { to: "/dashboard", label: "Home", icon: Home },
   { to: "/subjects", label: "Subjects", icon: BookOpen },
   { to: "/progress", label: "Progress", icon: BarChart3 },
-  { to: "/settings", label: "Profile", icon: User },
 ] as const;
 
 const SECONDARY = [
@@ -74,7 +72,6 @@ export function AppShell({
   ];
   const mobileMoreNav = [
     ...SECONDARY,
-    PRIMARY[3],
     ...(isAdmin ? ([{ to: "/admin", label: "Admin", icon: Shield }] as const) : []),
   ];
   const moreIsActive = mobileMoreNav.some((item) => isActive(pathname, item.to));

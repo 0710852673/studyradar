@@ -70,9 +70,11 @@ const SECTIONS: { h: string; p: string[] }[] = [
     ],
   },
   {
-    h: "9. Analytics",
+    h: "9. Automated validation, operational telemetry and analytics",
     p: [
-      "We generate aggregated and de-identified statistics about how the Service is used — for example total platform study hours, subject popularity and retention — to operate and improve the product. We do not sell identifiable personal data to data brokers.",
+      "Signup and account forms automatically validate required fields, email formatting and basic password requirements. The authentication provider performs its own checks and handles credentials. Study Radar does not use an AI signup reviewer and does not send passwords to AI systems.",
+      "To operate and secure the Service, Study Radar may record essential authentication event types and outcomes, the email entered during a failed sign-in, limited error details, browser user-agent information and the page path. These operational security records are not optional product analytics. Application-level IP event logging is disabled, although hosting and authentication providers may process network information as needed to deliver and protect the Service.",
+      "Study Radar calculates personal study insights from the study records you enter. The browser app does not currently send optional page-visit, login or signup analytics to a Study Radar product-analytics service. The hosting platform separately provides the site owner with aggregate site-traffic reports, such as visitor and page-view counts, popular pages, traffic sources and device classes. We do not sell identifiable personal data to data brokers.",
     ],
   },
   {
@@ -96,13 +98,13 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "13. Suspension and termination",
     p: [
-      "We may suspend or terminate an account that breaches these terms, threatens the security of the platform, or is used unlawfully. You may delete your account at any time from Settings.",
+      "We may suspend or terminate an account that breaches these terms, threatens the security of the platform, or is used unlawfully. You may request account deletion through the contact page. Current Settings does not provide self-service account deletion.",
     ],
   },
   {
     h: "14. Data after termination",
     p: [
-      "When you delete your account, your profile and study records are removed from the live system. Copies may persist briefly in encrypted backups and in security or audit records retained for legitimate operational and legal purposes.",
+      "If an account-deletion request is approved and processed, its profile and study records are removed from the live system. Copies may persist briefly in encrypted backups and in security or audit records retained for legitimate operational and legal purposes.",
     ],
   },
   {
@@ -161,7 +163,7 @@ function TermsPage() {
           Terms &amp; Conditions
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Effective from 9 August 2026 · Study Radar, Sri Lanka
+          Effective from 9 August 2026 · Updated 11 December 2026 · Study Radar, Sri Lanka
         </p>
 
         <div className="mt-10 space-y-8">

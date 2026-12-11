@@ -56,8 +56,9 @@ function useNotificationWatchers() {
       );
       if (!alive) return;
       if (error) {
+        // Still restore durable awards below. A transient award RPC failure must
+        // not hide milestones that were already recorded in the database.
         console.error("[StudyRadar] Could not sync achievements:", error.message);
-        return;
       }
 
       for (const award of unlocked ?? []) {
@@ -65,12 +66,12 @@ function useNotificationWatchers() {
           id: `award:${award.id}`,
           kind: "achievement",
           title: `Achievement unlocked — ${award.title}`,
-          body: `${award.description}. Congratulations, that took real work.`,
+          body: `${award.description}. You earned this through consistent effort. Keep going!`,
           at: new Date(award.awarded_at).getTime(),
         });
         if (isNew) {
           toast.success(`Achievement unlocked: ${award.title}`, {
-            description: award.description,
+            description: `${award.description}. Your effort is adding up!`,
           });
         }
       }

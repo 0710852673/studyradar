@@ -2,22 +2,58 @@ name: Study Radar checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/study-radar-1-0-completion]
   pull_request:
     branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: study-radar-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Block tracked environment files
+        shell: bash
+        run: |
+          tracked_env_files="$(git ls-files | grep -E '(^|/)[.]env($|[.])' | grep -Ev '(^|/)[.]env([.].+)?[.]example$' || true)"
+          if [ -n "$tracked_env_files" ]; then
+            echo "::error::Tracked environment files are not allowed."
+            exit 1
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - uses: oven-sh/setup-bun@v2
-      - run: npm install --no-audit --no-fund
-      - run: "npm run lint -- --rule 'prettier/prettier: off' --rule '@typescript-eslint/no-explicit-any: off'"
-      - run: bun test tests
-      - run: npx tsc --noEmit
-      - run: npm run build
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Capture dependency audit report
+        shell: bash
+        run: bun audit --json > dependency-audit.json || true
+      - name: Lint
+        run: |
+          bun run lint -- --rule 'prettier/prettier: off' --rule '@typescript-eslint/no-explicit-any: off'
+      - name: Unit tests
+        run: bun test tests
+      - name: TypeScript
+        run: bunx tsc --noEmit
+      - name: Production build
+        run: bun run build
+      - name: Enforce dependency audit
+        run: bun audit
+      - name: Upload dependency audit and refreshed lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-radar-dependency-review
+          path: |
+            bun.lock
+            dependency-audit.json
+          if-no-files-found: warn
+          retention-days: 7
