@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.signup_attempt": {
+      "event_schema_version": 1,
+      "description": "Opted-in student attempts signup after accepting terms; not a verified account.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "enum": [
+              "email",
+              "google"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "type": "object"
+      }
+    },
+    "project.signup_success": {
+      "event_schema_version": 1,
+      "description": "Opted-in email signup returns a non-obfuscated new user; confirmation may still be pending.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmation_pending": {
+            "type": "boolean"
+          },
+          "method": {
+            "enum": [
+              "email"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "confirmation_pending"
+        ],
+        "type": "object"
+      }
+    },
+    "project.terms_accepted": {
+      "event_schema_version": 1,
+      "description": "Opted-in student checks terms acceptance; not proof of completed registration.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    }
+  }
+}
