@@ -16,7 +16,7 @@ concurrency:
 jobs:
   remediate-release-dependencies:
     # One-time safe patch/minor remediation for the dedicated 1.0 release PR.
-    if: github.event_name == 'pull_request' && github.event.pull_request.number == 11
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'release/study-radar-1-0-completion'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -52,7 +52,7 @@ jobs:
           fi
 
   test-and-build:
-    if: github.event_name != 'pull_request' || github.event.pull_request.number != 11
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'release/study-radar-1-0-completion'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
