@@ -96,7 +96,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "13. Suspension and termination",
     p: [
-      "We may suspend or terminate an account that breaches these terms, threatens the security of the platform, or is used unlawfully. You may delete your account at any time from Settings.",
+      "We may suspend or terminate an account that breaches these terms, threatens the security of the platform, or is used unlawfully. You may request account deletion through the contact page. Current Settings does not provide self-service account deletion.",
     ],
   },
   {
