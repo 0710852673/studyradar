@@ -21,7 +21,7 @@ Rules: preserve member records, additive migrations only, privacy by default, no
 
 ## Still required before 1.0 can be called release-ready
 
-- [ ] Resolve dependency audit findings. The current lockfile audit reported **19 high/critical advisories (2 critical, 17 high)**. Safe patch/minor remediation is being run in CI; do not ignore the findings.
+- [ ] Resolve dependency audit findings. Safe patch updates are now committed by the release workflow before the strict audit gate, so remaining advisories can be reviewed without losing those updates. The current lockfile audit reported **19 high/critical advisories (2 critical, 17 high)**. Safe patch/minor remediation is being run in CI; do not ignore the findings.
 - [ ] Pass lint, tests, TypeScript and production build on the final release commit.
 - [ ] Run desktop/mobile browser checks against the release build.
 - [ ] Verify live registration, email/Google sign-in, onboarding, saved resources, contact/feedback and invite attribution with owner-authorized test accounts.
