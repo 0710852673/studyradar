@@ -10,7 +10,7 @@ export const Route = createFileRoute("/about")({
     { name: "description", content: "Learn why Study Radar exists, what it aims to solve for GCE O/L and A/L students, and how the platform is evolving." },
     { property: "og:title", content: "About Study Radar" },
     { property: "og:description", content: "The purpose and direction behind Study Radar." },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://studyradar.lovable.app/about" }] }),
   component: AboutPage,
 });
 
