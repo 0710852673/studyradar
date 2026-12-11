@@ -24,6 +24,7 @@ export const Route = createFileRoute("/contact")({
         content: "Support, feedback and partnership enquiries.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://studyradar.lovable.app/contact" }],
   }),
   component: ContactPage,
 });
