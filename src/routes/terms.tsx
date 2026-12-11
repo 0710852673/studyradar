@@ -70,9 +70,11 @@ const SECTIONS: { h: string; p: string[] }[] = [
     ],
   },
   {
-    h: "9. Analytics",
+    h: "9. Automated validation, operational telemetry and analytics",
     p: [
-      "Study Radar calculates personal study insights from the study records you enter. The hosting platform separately provides the site owner with aggregate site-traffic reports, such as visitor and page-view counts, popular pages, traffic sources and device classes. The browser app does not currently send page-visit or login activity to a Study Radar product-analytics service. We do not sell identifiable personal data to data brokers.",
+      "Signup and account forms automatically validate required fields, email formatting and basic password requirements. The authentication provider performs its own checks and handles credentials. Study Radar does not use an AI signup reviewer and does not send passwords to AI systems.",
+      "To operate and secure the Service, Study Radar may record essential authentication event types and outcomes, the email entered during a failed sign-in, limited error details, browser user-agent information and the page path. These operational security records are not optional product analytics. Application-level IP event logging is disabled, although hosting and authentication providers may process network information as needed to deliver and protect the Service.",
+      "Study Radar calculates personal study insights from the study records you enter. The browser app does not currently send optional page-visit, login or signup analytics to a Study Radar product-analytics service. The hosting platform separately provides the site owner with aggregate site-traffic reports, such as visitor and page-view counts, popular pages, traffic sources and device classes. We do not sell identifiable personal data to data brokers.",
     ],
   },
   {
