@@ -10,7 +10,7 @@ export const Route = createFileRoute("/features")({
     { name: "description", content: "Explore study tracking, syllabus management, marks, goals, progress insights and resources for Sri Lankan GCE O/L and A/L students." },
     { property: "og:title", content: "Study Radar 1.0 features" },
     { property: "og:description", content: "A practical workspace for Sri Lankan O/L and A/L exam preparation." },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://studyradar.lovable.app/features" }] }),
   component: FeaturesPage,
 });
 
