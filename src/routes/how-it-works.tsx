@@ -10,7 +10,7 @@ export const Route = createFileRoute("/how-it-works")({
     { name: "description", content: "See how to set up your O/L or A/L profile, record study time, track syllabus and marks, and review progress." },
     { property: "og:title", content: "How Study Radar works" },
     { property: "og:description", content: "A step-by-step guide to using Study Radar for exam preparation." },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://studyradar.lovable.app/how-it-works" }] }),
   component: HowPage,
 });
 
