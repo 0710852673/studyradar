@@ -10,7 +10,7 @@ export const Route = createFileRoute("/ol-al")({
     { name: "description", content: "Study tracking, syllabus progress, marks and exam planning shaped for Sri Lankan GCE Ordinary Level and Advanced Level students." },
     { property: "og:title", content: "Built for GCE O/L & A/L students" },
     { property: "og:description", content: "One study workspace for Sri Lankan O/L and A/L preparation." },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://studyradar.lovable.app/ol-al" }] }),
   component: ExamsPage,
 });
 
