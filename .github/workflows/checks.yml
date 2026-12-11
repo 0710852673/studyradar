@@ -46,7 +46,7 @@ jobs:
       - name: Production build
         run: bun run build
       - name: Enforce dependency audit
-        run: bun audit --audit-level=high
+        run: bun audit
       - name: Upload dependency audit and refreshed lockfile
         if: always()
         uses: actions/upload-artifact@v4
