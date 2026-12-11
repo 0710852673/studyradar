@@ -72,7 +72,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "9. Analytics",
     p: [
-      "We generate aggregated and de-identified statistics about how the Service is used — for example total platform study hours, subject popularity and retention — to operate and improve the product. We do not sell identifiable personal data to data brokers.",
+      "Study Radar calculates personal study insights from the study records you enter. The hosting platform separately provides the site owner with aggregate site-traffic reports, such as visitor and page-view counts, popular pages, traffic sources and device classes. The browser app does not currently send page-visit or login activity to a Study Radar product-analytics service. We do not sell identifiable personal data to data brokers.",
     ],
   },
   {
