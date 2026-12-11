@@ -24,7 +24,7 @@ REVOKE INSERT (user_id, kind, severity, email, detail, user_agent, path)
 
 -- The sign-in form only needs to append failed email/Google sign-in events.
 -- user_id is intentionally omitted; the client cannot attribute an event to an account.
-GRANT INSERT (kind, severity, email, detail, user_agent, path)
+GRANT INSERT (user_id, kind, severity, email, detail, user_agent, path)
   ON TABLE public.security_events TO anon, authenticated;
 
 CREATE POLICY "clients record limited auth failure events"
