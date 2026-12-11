@@ -277,7 +277,7 @@ function AuthPage() {
               {mode === "up" ? (
                 <label className="mb-4 flex items-start gap-2 text-sm text-muted-foreground">
                   <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-primary" />
-                  <span>I accept the <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy Policy</Link>. Optional product analytics is a separate choice, off by default.</span>
+                  <span>I accept the <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy Policy</Link>. </span>
                 </label>
               ) : null}
               {googleAuthAvailable(mode, authSettings) ? (
