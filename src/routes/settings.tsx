@@ -76,7 +76,7 @@ function Field({
 
 
 function ProfilePage() {
-  const { profile, user, avatarSrc, updateProfile, uploadAvatar, signOut } = useStudyOS();
+  const { profile, user, avatarSrc, updateProfile, uploadAvatar, signOut, ready, loadError, refresh } = useStudyOS();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -84,7 +84,23 @@ function ProfilePage() {
   const [pw2, setPw2] = useState("");
   const [pwBusy, setPwBusy] = useState(false);
 
-  if (!profile) return null;
+  if (!profile) {
+    return (
+      <AppShell title="Profile" subtitle={user?.email ?? "Your account"}>
+        <div className="mx-auto max-w-xl rounded-2xl border border-border bg-card p-6 text-center" role={loadError ? "alert" : "status"}>
+          <h2 className="font-display text-lg font-semibold">
+            {!ready ? "Loading your profile…" : loadError ? "Your profile could not be loaded" : "Your profile is not available yet"}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {loadError || (!ready ? "Your account details are being retrieved." : "Try refreshing your account data. If this keeps happening, contact support.")}
+          </p>
+          <Button className="mt-4" variant="outline" onClick={() => void refresh()} disabled={!ready}>
+            Try again
+          </Button>
+        </div>
+      </AppShell>
+    );
+  }
 
   const pickAvatar = async (file: File | undefined) => {
     if (!file) return;

@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Radar } from "lucide-react";
 import { toast } from "sonner";
@@ -11,8 +9,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { logSecurityEvent, logSecurityIpEvent, rememberConsent } from "@/lib/studyos/security";
 import { googleAuthAvailable, googleConsentAction } from "@/lib/studyos/privacy-preferences";
-import { signupGuidanceFlags } from "@/lib/studyos/signup-guidance";
-import { reviewSignupDetails } from "@/lib/studyos/signup-guidance.functions";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -80,9 +76,6 @@ function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [agree, setAgree] = useState(false);
-  const [signupAnalytics, setSignupAnalytics] = useState(false);
-  const reviewDetails = useServerFn(reviewSignupDetails);
-  const guidance = useMutation({ mutationFn: reviewDetails });
   const [authSettings, setAuthSettings] = useState<{ signupsEnabled: boolean; googleLoginEnabled: boolean } | null>(null);
   const [settingsError, setSettingsError] = useState<string | null>(null);
   const referralCode = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("ref");
@@ -154,7 +147,6 @@ function AuthPage() {
         return;
       }
       rememberConsent();
-      if (signupAnalytics) window.__lovableEvents?.track?.("project.signup_attempt", { method: "email" });
       const { data, error: err } = await supabase.auth.signUp({
         email: email.trim(),
         password,
@@ -165,8 +157,6 @@ function AuthPage() {
       });
       if (err) { fail(err.message); void logSecurityIpEvent("sign_up_failed"); }
       else {
-        // Auth can return an obfuscated user for duplicate emails. Do not count it.
-        if (signupAnalytics && data.user?.identities?.length) window.__lovableEvents?.track?.("project.signup_success", { method: "email", confirmation_pending: !data.session });
         void logSecurityIpEvent("sign_up_success");
         if (!data.session) {
         setSent(true);
@@ -210,7 +200,6 @@ function AuthPage() {
     setBusy(true);
     setError(null);
     if (action === "remember") rememberConsent();
-    if (mode === "up" && signupAnalytics) window.__lovableEvents?.track?.("project.signup_attempt", { method: "google" });
     if (mode === "up" && referralCode) {
       try {
         sessionStorage.setItem("sr_pending_referral", referralCode);
@@ -382,27 +371,8 @@ function AuthPage() {
               ) : null}
 
               {mode === "up" ? (
-                <details className="rounded-lg border border-border p-3 text-xs text-muted-foreground">
-                  <summary className="cursor-pointer font-medium text-foreground">Signup help & optional analytics</summary>
-                  <p className="mt-3">AI checks missing fields and email formatting using validation flags only. Your name, email and password are never sent to the model. Suggestions do not change your details.</p>
-                  <Button type="button" variant="outline" size="sm" className="mt-2" disabled={guidance.isPending || busy} onClick={() => guidance.mutate({ data: signupGuidanceFlags(name, email, agree) })}>
-                    {guidance.isPending ? "Checking details…" : "Check details with AI"}
-                  </Button>
-                  {guidance.data?.text ? <p role="status" className="mt-2 whitespace-pre-wrap">{guidance.data.text}</p> : null}
-                  {guidance.data?.error || guidance.isError ? <p role="alert" className="mt-2">{guidance.data?.error ?? "AI checking is unavailable. You can continue without it."}</p> : null}
-                  <label className="mt-3 flex items-start gap-2">
-                    <input type="checkbox" checked={signupAnalytics} onChange={(e) => setSignupAnalytics(e.target.checked)} className="mt-0.5 accent-primary" />
-                    <span>Allow anonymous signup analytics (optional). Counts attempts, accepted signups and terms acceptance; no form details or IP addresses. Off by default; uncheck to stop future events.</span>
-                  </label>
-                </details>
-              ) : null}
-
-              {mode === "up" ? (
                 <label className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <input type="checkbox" checked={agree} onChange={(e) => {
-                    setAgree(e.target.checked);
-                    if (e.target.checked && signupAnalytics) window.__lovableEvents?.track?.("project.terms_accepted", {});
-                  }} className="mt-1 accent-primary" />
+                  <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-primary" />
                   <span>I accept the <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy Policy</Link>.</span>
                 </label>
               ) : null}
