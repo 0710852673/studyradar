@@ -2,7 +2,7 @@ name: Study Radar checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/study-radar-1-0-completion]
   pull_request:
     branches: [main]
 
@@ -36,9 +36,9 @@ jobs:
       - name: Install dependencies and refresh lockfile
         run: bun install
       - name: Commit regenerated Bun lockfile
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.ref_name == 'release/study-radar-1-0-completion'
         env:
-          RELEASE_BRANCH: ${{ github.event.pull_request.head.ref }}
+          RELEASE_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
         run: |
           if ! git diff --quiet -- bun.lock; then
             git config user.name "github-actions[bot]"
