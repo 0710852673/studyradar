@@ -69,7 +69,7 @@ const SECTIONS: { h: string; p: string[]; list?: string[] }[] = [
   {
     h: "5. Why we use it",
     p: [
-      "To create and secure your account; to store and display your study data; to calculate streaks, analytics and progress; to detect abuse and protect the platform; to fix bugs; to respond to your support reports; and to understand aggregate usage so the product can improve.",
+      "To create and secure your account; to store and display your study data; to calculate your personal streaks, analytics and progress; to detect abuse and protect the platform; to fix bugs; and to respond to your support reports. Aggregate site-traffic reporting is provided separately by the hosting platform as described below.",
     ],
   },
   {
