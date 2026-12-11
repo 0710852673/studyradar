@@ -13,7 +13,6 @@ import {
   Shield,
   Timer,
   Trophy,
-  User,
   MessageSquare,
   LibraryBig,
 } from "lucide-react";
