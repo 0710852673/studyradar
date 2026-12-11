@@ -161,7 +161,7 @@ function TermsPage() {
           Terms &amp; Conditions
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Effective from 9 August 2026 · Study Radar, Sri Lanka
+          Effective from 9 August 2026 · Updated 11 December 2026 · Study Radar, Sri Lanka
         </p>
 
         <div className="mt-10 space-y-8">
