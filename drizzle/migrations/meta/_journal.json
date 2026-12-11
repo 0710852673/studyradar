@@ -61,15 +61,22 @@
     {
       "idx": 8,
       "version": "7",
-      "when": 1796947200000,
-      "tag": "0008_restrict_client_event_writes",
+      "when": 1796960862475,
+      "tag": "0008_restrict_full_site_settings_access",
       "breakpoints": true
     },
     {
       "idx": 9,
       "version": "7",
-      "when": 1796949000000,
-      "tag": "0009_protect_profile_moderation",
+      "when": 1796962000000,
+      "tag": "0009_restrict_client_event_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796963000000,
+      "tag": "0010_protect_profile_moderation",
       "breakpoints": true
     }
   ]
