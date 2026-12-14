@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 import { createFileRoute } from "@tanstack/react-router";
 import { Flame, Lock, Trophy } from "lucide-react";
 import { AppShell } from "@/components/studyos/AppShell";
@@ -5,7 +8,7 @@ import { Panel, StatCard } from "@/components/studyos/Primitives";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useStudyOS } from "@/lib/studyos/store";
-import { ACHIEVEMENTS } from "@/lib/studyos/achievements";
+import { ACHIEVEMENTS, achievementEncouragement } from "@/lib/studyos/achievements";
 import { streaks, totalMinutes } from "@/lib/studyos/analytics";
 
 export const Route = createFileRoute("/achievements")({
@@ -27,8 +30,34 @@ export const Route = createFileRoute("/achievements")({
 });
 
 function AchievementsPage() {
-  const { data, profile } = useStudyOS();
+  const { data, profile, session, isAdminPreviewData } = useStudyOS();
+  const userId = session?.user?.id;
+  const [saved, setSaved] = useState<{ userId: string; ids: string[] } | null>(null);
+  const [historyError, setHistoryError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (!userId || isAdminPreviewData) return;
+    let alive = true;
+    const load = async () => {
+      try {
+        const { data: awards, error } = await supabase
+          .from("achievement_awards")
+          .select("achievement_id")
+          .eq("user_id", userId);
+        if (!alive) return;
+        setHistoryError(Boolean(error));
+        if (!error) setSaved({ userId, ids: (awards ?? []).map((a) => a.achievement_id) });
+      } catch {
+        if (alive) setHistoryError(true);
+      }
+    };
+    void load();
+    return () => {
+      alive = false;
+    };
+  }, [userId, isAdminPreviewData, data.sessions, retry]);
   if (!profile) return null;
+  const savedIds = new Set(!isAdminPreviewData && saved?.userId === userId ? saved?.ids : []);
 
   const s = streaks(data.sessions);
   const ctx = {
@@ -57,12 +86,24 @@ function AchievementsPage() {
 
       <Panel className="mt-4">
         <p className="text-sm text-primary">{milestone}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{achievementEncouragement(ctx)}</p>
+        {historyError && !isAdminPreviewData ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2" role="status">
+            <p className="text-xs text-muted-foreground">
+              Saved award history is temporarily unavailable. Your study progress is still shown
+              below.
+            </p>
+            <Button size="sm" variant="outline" onClick={() => setRetry((n) => n + 1)}>
+              Retry award history
+            </Button>
+          </div>
+        ) : null}
       </Panel>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {ACHIEVEMENTS.map((a) => {
           const progress = Math.min(a.goal, a.progress(ctx));
-          const done = progress >= a.goal;
+          const done = savedIds.has(a.id) || progress >= a.goal;
           return (
             <div
               key={a.id}
@@ -82,9 +123,11 @@ function AchievementsPage() {
                   <Lock className="h-4 w-4 text-muted-foreground" />
                 )}
               </div>
-              <Progress value={(progress / a.goal) * 100} className="mt-4 h-1.5" />
+              <Progress value={done ? 100 : (progress / a.goal) * 100} className="mt-4 h-1.5" />
               <p className="num mt-2 text-xs text-muted-foreground">
-                {Math.round(progress)} / {a.goal}
+                {savedIds.has(a.id)
+                  ? "Award earned — keep going!"
+                  : `${Number(progress.toFixed(2))} / ${a.goal}`}
               </p>
             </div>
           );

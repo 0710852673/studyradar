@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { useStudyOS } from "@/lib/studyos/store";
+import { canSyncAchievements, syncAchievementNotices } from "@/lib/studyos/achievement-sync";
 import {
   clearNotices,
   getNotices,
@@ -41,71 +42,62 @@ function when(ts: number) {
  * events, turning both into in-app notifications plus a toast.
  */
 function useNotificationWatchers() {
-  const { session, data, isAdmin, ready } = useStudyOS();
+  const { session, data, isAdmin, ready, isAdminPreviewData } = useStudyOS();
   const userId = session?.user?.id ?? null;
+  const [awardSyncError, setAwardSyncError] = useState(false);
 
   useEffect(() => {
-    if (!ready || !userId) return;
+    if (!userId || !canSyncAchievements(ready, userId, isAdminPreviewData)) return;
     let alive = true;
-
-    const syncAchievements = async () => {
-      // The database function calculates awards from saved study sessions and
-      // enforces one award per user/achievement. Browser storage is only the UI cache.
-      const { data: unlocked, error } = await (supabase as any).rpc(
-        "award_my_eligible_achievements",
-      );
-      if (!alive) return;
-      if (error) {
-        // Still restore durable awards below. A transient award RPC failure must
-        // not hide milestones that were already recorded in the database.
-        console.error("[StudyRadar] Could not sync achievements:", error.message);
-      }
-
-      for (const award of unlocked ?? []) {
-        const isNew = pushNotice(userId, {
-          id: `award:${award.id}`,
-          kind: "achievement",
-          title: `Achievement unlocked — ${award.title}`,
-          body: `${award.description}. You earned this through consistent effort. Keep going!`,
-          at: new Date(award.awarded_at).getTime(),
-        });
-        if (isNew) {
-          toast.success(`Achievement unlocked: ${award.title}`, {
-            description: `${award.description}. Your effort is adding up!`,
+    let running = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const sync = async () => {
+      if (!alive || running) return;
+      running = true;
+      if (retry) clearTimeout(retry);
+      const success = await syncAchievementNotices({
+        award: () => supabase.rpc("award_my_eligible_achievements"),
+        history: () =>
+          supabase
+            .from("achievement_awards")
+            .select("id, title, description, awarded_at")
+            .eq("user_id", userId)
+            .order("awarded_at", { ascending: false })
+            .limit(40),
+        active: () => alive,
+        publish: (award, celebrate) => {
+          const description = `${award.description.replace(/\.$/, "")}. Your effort is adding up — keep going!`;
+          const isNew = pushNotice(userId, {
+            id: `award:${award.id}`,
+            kind: "achievement",
+            title: `Achievement unlocked — ${award.title}`,
+            body: description,
+            at: new Date(award.awarded_at).getTime(),
           });
-        }
-      }
-
-      // Restore notices on a new device/browser from the durable award history.
-      const { data: allAwards, error: readError } = await (supabase as any)
-        .from("achievement_awards")
-        .select("id, title, description, awarded_at")
-        .eq("user_id", userId)
-        .order("awarded_at", { ascending: false })
-        .limit(40);
-      if (readError) {
-        console.error("[StudyRadar] Could not load achievement history:", readError.message);
-        return;
-      }
-      for (const award of allAwards ?? []) {
-        pushNotice(userId, {
-          id: `award:${award.id}`,
-          kind: "achievement",
-          title: `Achievement unlocked — ${award.title}`,
-          body: award.description,
-          at: new Date(award.awarded_at).getTime(),
-        });
-      }
+          if (isNew && celebrate)
+            toast.success(`Achievement unlocked: ${award.title}`, { description });
+        },
+      });
+      running = false;
+      if (alive) setAwardSyncError(!success);
+      if (alive && !success) retry = setTimeout(() => void sync(), 30_000);
     };
-
-    void syncAchievements();
+    void sync();
+    const resume = () => {
+      void sync();
+    };
+    window.addEventListener("online", resume);
+    window.addEventListener("focus", resume);
     return () => {
       alive = false;
+      if (retry) clearTimeout(retry);
+      window.removeEventListener("online", resume);
+      window.removeEventListener("focus", resume);
     };
-  }, [ready, userId, data.sessions]);
+  }, [ready, userId, data.sessions, isAdminPreviewData]);
 
   useEffect(() => {
-    if (!ready || !userId || !isAdmin) return;
+    if (!ready || !userId || !isAdmin || isAdminPreviewData) return;
     let alive = true;
     const check = async () => {
       const since = new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString();
@@ -130,19 +122,21 @@ function useNotificationWatchers() {
         }
       }
 
-      const { data: awards } = await (supabase as any)
+      const { data: awards } = await supabase
         .from("achievement_awards")
         .select("id, user_id, title, awarded_at, email_status")
         .neq("email_status", "skipped")
         .gte("awarded_at", since)
         .order("awarded_at", { ascending: false })
         .limit(30);
-      const awardUserIds: string[] = [...new Set<string>((awards ?? []).map((a: any) => String(a.user_id)))];
+      const awardUserIds: string[] = [
+        ...new Set<string>((awards ?? []).map((a) => String(a.user_id))),
+      ];
       const { data: studentProfiles } = awardUserIds.length
         ? await supabase.from("profiles").select("id, name").in("id", awardUserIds)
         : { data: [] as { id: string; name: string }[] };
       const studentNames = new Map<string, string>(
-        (studentProfiles ?? []).map((p: any) => [p.id, p.name] as [string, string]),
+        (studentProfiles ?? []).map((p) => [p.id, p.name] as [string, string]),
       );
       for (const award of awards ?? []) {
         const studentName = studentNames.get(award.user_id) ?? "A student";
@@ -162,15 +156,16 @@ function useNotificationWatchers() {
       alive = false;
       clearInterval(t);
     };
-  }, [ready, userId, isAdmin]);
+  }, [ready, userId, isAdmin, isAdminPreviewData]);
+  return !isAdminPreviewData && awardSyncError;
 }
 
 const ICON = { achievement: Trophy, security: ShieldAlert, system: Sparkles } as const;
 
 export function NotificationBell({ className }: { className?: string }) {
-  const { session } = useStudyOS();
-  const userId = session?.user?.id ?? null;
-  useNotificationWatchers();
+  const { session, profile, isAdminPreviewData } = useStudyOS();
+  const userId = isAdminPreviewData ? (profile?.id ?? null) : (session?.user?.id ?? null);
+  const awardSyncError = useNotificationWatchers();
   const list = useNotices(userId);
   const unread = list.filter((n) => !n.read).length;
 
@@ -207,6 +202,15 @@ export function NotificationBell({ className }: { className?: string }) {
             </Button>
           ) : null}
         </div>
+        {awardSyncError ? (
+          <p
+            role="status"
+            className="border-b border-border px-4 py-3 text-xs text-muted-foreground"
+          >
+            New awards could not sync yet. Saved awards remain available; we will retry
+            automatically.
+          </p>
+        ) : null}
         <div className="max-h-80 overflow-y-auto">
           {list.length === 0 ? (
             <p className="px-4 py-8 text-center text-xs text-muted-foreground">

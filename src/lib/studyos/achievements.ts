@@ -59,3 +59,19 @@ export const ACHIEVEMENTS: Achievement[] = [
     progress: (c) => c.sessions.length,
   },
 ];
+
+/** Positive, actionable feedback; wasted time never participates in milestones. */
+export function achievementEncouragement(ctx: AchievementContext): string {
+  if (ctx.sessions.length === 0)
+    return "Every habit starts with one step. Log your first study session to earn your first award.";
+  const nextHours = ACHIEVEMENTS.find((a) => a.id.startsWith("h") && ctx.totalHours < a.goal);
+  if (nextHours) {
+    const minutes = Math.ceil((nextHours.goal - ctx.totalHours) * 60);
+    const remaining =
+      minutes < 60
+        ? `${minutes} more study minutes`
+        : `${Math.ceil(minutes / 60)} more study hours`;
+    return `Your effort counts. ${remaining} to reach ${nextHours.title} — one focused session at a time.`;
+  }
+  return "Look how far you have come. Every focused session strengthens your study habit.";
+}

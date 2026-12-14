@@ -17,7 +17,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { StudyOSProvider, useStudyOS } from "../lib/studyos/store";
 import { recordVisitOnce } from "../lib/studyos/telemetry";
 import { Onboarding } from "../components/studyos/Onboarding";
-import { ProfileNudge } from "../components/studyos/ProfileNudge";
 import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
@@ -255,7 +254,6 @@ function Gate() {
       ) : null}
       <Outlet />
       {showOnboarding ? <Onboarding /> : null}
-      {authedArea && !onAdmin && !showOnboarding ? <ProfileNudge /> : null}
     </>
   );
 }
