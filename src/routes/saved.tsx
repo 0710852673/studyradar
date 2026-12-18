@@ -24,7 +24,7 @@ export const Route = createFileRoute("/saved")({
 function SavedPage() {
   const { session, isAdminPreviewData } = useStudyOS();
   const { items, loading, error, remove, refresh } = useSaved(
-    isAdminPreviewData ? undefined : session?.user?.id,
+    savedAccountId(session?.user?.id, isAdminPreviewData),
   );
   return (
     <AppShell title="Saved" subtitle="Only you can see this list.">
