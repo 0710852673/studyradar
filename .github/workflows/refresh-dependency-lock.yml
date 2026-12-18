@@ -1,0 +1,48 @@
+name: Refresh patched dependency lock
+
+on:
+  push:
+    branches: [security/vite-and-transitive-audit-fix]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dependency-lock-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: security/vite-and-transitive-audit-fix
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - name: Resolve patched dependency versions
+        run: |
+          bun install
+          bun audit fix
+          bun install --frozen-lockfile
+      - name: Verify
+        run: |
+          bun audit
+          bun run lint -- --rule 'prettier/prettier: off' --rule '@typescript-eslint/no-explicit-any: off'
+          bun test tests
+          bunx tsc --noEmit
+          bun run build
+      - name: Commit regenerated lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json bun.lock
+          if git diff --cached --quiet; then
+            echo "No dependency changes to commit"
+          else
+            git commit -m "security: update vulnerable dependency resolutions"
+            git push
+          fi
