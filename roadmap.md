@@ -47,7 +47,7 @@ No Study Radar 2.0 features are included. The working changes are isolated in th
 
 ## Current Lovable preview repair pass
 
-- [ ] Verify automatic award sync, recovery and preview isolation regression tests.
-- [ ] Verify the single profile reminder, account Settings navigation and public/authenticated layouts in the running preview.
+- [x] Verify automatic award sync, recovery and preview isolation regression tests (69 tests passed on 2026-12-18; live award RPC remains unverified).
+- [x] Verify account Settings navigation and public/authenticated layouts at 390/768/1280 using isolated intercepted fixtures; O/L and A/L previews have no profile reminders.
 - [ ] Apply the reviewed award-function correction only with owner approval. Owner selected source-only; live saving remains blocked by the ambiguous conflict target.
-- [ ] Run final tests, lint and build checks; record remaining limitations.
+- [x] Run final tests, lint and build checks; record remaining limitations in docs/readiness-preview-2026-12-18.md. Standard lint remains failing on existing formatting/explicit-any issues.

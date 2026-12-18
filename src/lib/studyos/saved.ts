@@ -13,6 +13,11 @@ export type SavedItem = {
   savedAt: string;
 };
 
+/** Sample laboratories must never load or mutate the real account library. */
+export function savedAccountId(userId: string | null | undefined, preview: boolean) {
+  return preview ? undefined : userId;
+}
+
 /** Saved content is scoped to the active account and reloads when auth becomes ready or changes. */
 export function useSaved(userId: string | null | undefined) {
   const [items, setItems] = useState<SavedItem[]>([]);

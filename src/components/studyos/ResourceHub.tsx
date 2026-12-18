@@ -3,7 +3,7 @@ import { Bookmark, ExternalLink, Plus, Search, Send } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useStudyOS } from "@/lib/studyos/store";
-import { useSaved } from "@/lib/studyos/saved";
+import { savedAccountId, useSaved } from "@/lib/studyos/saved";
 import { fetchAllPages } from "@/lib/studyos/pagination";
 import {
   RESOURCE_CATEGORIES,
@@ -26,8 +26,8 @@ import { cn } from "@/lib/utils";
 const emptyForm = { name: "", url: "", description: "", category: "Notes", subjects: "", reason: "" };
 
 export function ResourceHub() {
-  const { session } = useStudyOS();
-  const userId = session?.user?.id;
+  const { session, isAdminPreviewData } = useStudyOS();
+  const userId = savedAccountId(session?.user?.id, isAdminPreviewData);
   const saved = useSaved(userId);
   const [resources, setResources] = useState<Resource[]>([]);
   const [suggestions, setSuggestions] = useState<ResourceSuggestion[]>([]);
@@ -43,14 +43,13 @@ export function ResourceHub() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    if (!userId) return;
     setLoading(true);
     setError("");
     const [directory, own] = await Promise.all([
       fetchAllPages((from, to) => supabase.from("resources").select("*").eq("status", "published")
         .order("featured", { ascending: false }).order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => supabase.from("resource_suggestions").select("*").eq("user_id", userId)
-        .order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      userId ? fetchAllPages((from, to) => supabase.from("resource_suggestions").select("*").eq("user_id", userId)
+        .order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)) : Promise.resolve({ data: [], error: null }),
     ]);
     const failure = directory.error ?? own.error;
     if (failure) setError(failure.message);
@@ -115,8 +114,9 @@ export function ResourceHub() {
             <h2 className="font-display text-lg font-semibold">Learn from trusted external sources</h2>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Study Radar is independent and is not affiliated with these publishers. Links open their own websites; copyright and material ownership remain with the original publishers.</p>
           </div>
-          <Button onClick={() => setOpen(true)}><Plus className="mr-1.5 h-4 w-4" />Suggest a resource</Button>
+          <Button disabled={!userId} onClick={() => setOpen(true)}><Plus className="mr-1.5 h-4 w-4" />Suggest a resource</Button>
         </div>
+        {isAdminPreviewData ? <p role="status" className="mt-3 text-xs text-muted-foreground">Saving and suggestions are unavailable in sample preview. Your account library is not loaded or changed.</p> : null}
       </section>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr]">
@@ -143,7 +143,7 @@ export function ResourceHub() {
               {resource.featured ? <Chip tone="brand">Featured</Chip> : null}
               {isRecentlyAdded(resource.created_at) ? <Chip>Recently added</Chip> : null}
             </div>
-            <button aria-label={`${isSaved ? "Remove" : "Save"} ${resource.name}`} disabled={saved.loading} onClick={() => void saved.toggle({ id: `resource:${resource.id}`, title: resource.name, kind: "Resource", note: resource.publisher, href: resource.url }).then(() => toast.success(isSaved ? "Removed from Saved" : "Saved to your library")).catch((e) => toast.error(e.message))} className={cn("rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground", isSaved && "text-primary")}>
+            <button aria-label={`${isSaved ? "Remove" : "Save"} ${resource.name}`} disabled={saved.loading || !userId} onClick={() => void saved.toggle({ id: `resource:${resource.id}`, title: resource.name, kind: "Resource", note: resource.publisher, href: resource.url }).then(() => toast.success(isSaved ? "Removed from Saved" : "Saved to your library")).catch((e) => toast.error(e.message))} className={cn("rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground", isSaved && "text-primary")}>
               <Bookmark className="h-4 w-4" fill={isSaved ? "currentColor" : "none"} />
             </button>
           </div>

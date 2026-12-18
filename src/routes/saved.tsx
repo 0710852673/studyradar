@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/studyos/AppShell";
 import { EmptyState, Panel } from "@/components/studyos/Primitives";
 import { Button } from "@/components/ui/button";
-import { useSaved } from "@/lib/studyos/saved";
+import { savedAccountId, useSaved } from "@/lib/studyos/saved";
 import { useStudyOS } from "@/lib/studyos/store";
 
 export const Route = createFileRoute("/saved")({
@@ -22,15 +22,23 @@ export const Route = createFileRoute("/saved")({
 });
 
 function SavedPage() {
-  const { session } = useStudyOS();
-  const { items, loading, error, remove, refresh } = useSaved(session?.user?.id);
+  const { session, isAdminPreviewData } = useStudyOS();
+  const { items, loading, error, remove, refresh } = useSaved(
+    isAdminPreviewData ? undefined : session?.user?.id,
+  );
   return (
     <AppShell title="Saved" subtitle="Only you can see this list.">
       <Panel title={`${items.length} saved`}>
-        {error ? (
+        {isAdminPreviewData ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            Your account library is not loaded or changed in sample preview.
+          </p>
+        ) : error ? (
           <div role="alert" className="space-y-2 text-sm text-destructive">
             <p>Saved items could not be loaded: {error}</p>
-            <Button size="sm" variant="outline" onClick={() => void refresh()}>Retry</Button>
+            <Button size="sm" variant="outline" onClick={() => void refresh()}>
+              Retry
+            </Button>
           </div>
         ) : loading ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
@@ -41,7 +49,19 @@ function SavedPage() {
             {items.map((i) => (
               <li key={i.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{i.title}</p>
+                  {i.href && /^https?:\/\//i.test(i.href) ? (
+                    <a
+                      href={i.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      referrerPolicy="no-referrer"
+                      className="block truncate text-sm font-medium hover:underline"
+                    >
+                      {i.title}
+                    </a>
+                  ) : (
+                    <p className="truncate text-sm font-medium">{i.title}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">
                     {i.kind} · saved {new Date(i.savedAt).toLocaleDateString()}
                   </p>
