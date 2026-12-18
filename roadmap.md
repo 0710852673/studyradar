@@ -76,3 +76,11 @@ This section supersedes the earlier release-boundary and Lovable-preview notes a
 
 ### Decision
 The current `main` source is CI-green and synced to the ready Lovable project. **Do not describe 1.0 as fully release-ready yet**: production migrations, live auth/data isolation checks, Playwright E2E coverage, credential rotation, privacy/retention review, and human browser review remain unverified. No Study Radar 2.0 scope was started.
+
+
+### Follow-up CI audit — 2026-12-18 10:22 +05:30
+- [x] Rechecked the newest workflow run for the documentation PR: run [50192849337](https://github.com/0710852673/studyradar/actions/runs/50192849337). Lint, unit tests, TypeScript, and production build passed.
+- [ ] Dependency audit failed on the PR head: Bun reports **3 vulnerabilities (1 critical, 2 moderate)**. The log identifies the critical advisory [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7), affecting Vite versions `>=8.2.0 <8.2.5`; the committed lock currently resolves Vite `8.2.4`.
+- [ ] Upgrade Vite to a patched release (at least 8.2.5, subject to current advisory verification), regenerate `bun.lock` with Bun, then rerun the full workflow. Do not hand-edit package integrity/hash fields in the lockfile.
+- [x] Confirmed this failed run is on the documentation PR head; the previously green `main` commit remains `e2db99b`. Do not conflate the two results.
+- [ ] Browser E2E and live production checks remain unverified. No production database or deployment actions were taken.
