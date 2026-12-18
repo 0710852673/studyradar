@@ -51,3 +51,28 @@ No Study Radar 2.0 features are included. The working changes are isolated in th
 - [ ] Verify the single profile reminder, account Settings navigation and public/authenticated layouts in the running preview.
 - [ ] Apply the reviewed award-function correction only with owner approval. Owner selected source-only; live saving remains blocked by the ambiguous conflict target.
 - [ ] Run final tests, lint and build checks; record remaining limitations.
+
+
+## Verified release snapshot — 2026-12-18
+
+This section supersedes the earlier release-boundary and Lovable-preview notes above where they conflict. The repository default branch and connected Lovable project were rechecked on 2026-12-18.
+
+### Confirmed source and sync state
+- [x] GitHub `main` is at `e2db99bef7fb24aada049a2123137af2a84b8341` (2026-12-14, “Fixed preview errors & awards”).
+- [x] Connected Lovable project `Study Radar` reports the same latest commit SHA. Its project status is `ready`; the preview URL is available.
+- [x] The project is already published. No publish action, deployment, merge, production database write, member notification, or Lovable AI edit was performed during this audit.
+- [x] The release branch `release/study-radar-1-0-completion` is **0 commits ahead and 3 commits behind** `main`. Do not merge it as a release source; reconcile from current `main` if a future release PR is needed.
+- [x] Latest recorded GitHub Actions run for the current `main` commit: run `49220329063`, conclusion `success`. The job confirms frozen Bun install, tracked-env guard, lint, unit tests, TypeScript, production build, and enforced `bun audit` all completed successfully.
+
+### Still not verified / owner action required
+- [ ] Phase 0 Playwright E2E suite is not present in the declared package scripts/dependencies; the current CI runs Bun unit tests only. Add isolated-account browser coverage before claiming the Phase 0 acceptance criteria complete.
+- [ ] Live email/Google authentication, registration, onboarding, invite attribution, saved resources, contact/feedback, student-to-student isolation, backup/restore dry-run, and admin-route gates need owner-authorized test accounts and an approved preview/live test window.
+- [ ] Review and apply pending Supabase migrations only through the owner-approved backup-and-migration process. In particular, the profile metadata and restricted event-write migrations and the reviewed achievement-award SQL remain source-only until applied and verified against the live schema. No production migration was applied in this run.
+- [ ] Verify live API-role grants and RLS after migration.
+- [ ] Review historical `device_events` retention and exposure. Prior audit notes recorded 246 rows, including IP/location fields and account identifiers. No historical data was accessed or deleted in this run.
+- [ ] Rotate credentials that may have existed in historical tracked `.env` blobs. Removing the file from the current tree does not revoke secrets or erase Git history.
+- [ ] Confirm any previously deployed security-IP Edge Function is absent/disabled. It remains outside 1.0 scope; do not enable it or collect precise visitor location.
+- [ ] Complete human desktop/mobile browser review and final owner release approval.
+
+### Decision
+The current `main` source is CI-green and synced to the ready Lovable project. **Do not describe 1.0 as fully release-ready yet**: production migrations, live auth/data isolation checks, Playwright E2E coverage, credential rotation, privacy/retention review, and human browser review remain unverified. No Study Radar 2.0 scope was started.
