@@ -51,3 +51,30 @@ No Study Radar 2.0 features are included. The working changes are isolated in th
 - [x] Verify account Settings navigation and public/authenticated layouts at 390/768/1280 using isolated intercepted fixtures; O/L and A/L previews have no profile reminders.
 - [ ] Apply the reviewed award-function correction only with owner approval. Owner selected source-only; live saving remains blocked by the ambiguous conflict target.
 - [x] Run final tests, lint and build checks; record remaining limitations in docs/readiness-preview-2026-12-18.md. Standard lint remains failing on existing formatting/explicit-any issues.
+
+
+## Latest verified status — 2026-12-18
+
+This section supersedes the earlier statements above that said the current Lovable preview repair was incomplete or that the working implementation was not on `main`.
+
+### Preview defects repaired and verified
+- [x] Saved resource titles with valid HTTP(S) URLs now open their stored destination safely in a new tab.
+- [x] Admin O/L and A/L sample previews no longer query or mutate the real account's saved library or resource suggestions. Preview save/suggestion controls are disabled and explain why.
+- [x] Account Settings navigation, public/authenticated routes, member/admin route gating, admin navigation/drawer, O/L and A/L preview launch/exit, preview study/wasted-time persistence across refresh, and saved-resource links were browser-tested at 390px, 768px and 1280px using synthetic accounts and intercepted Cloud requests.
+- [x] No browser console/page errors or horizontal overflow were observed in the tested routes.
+- [x] 69 unit tests passed; production build passed; CI-configured lint passed. Standard lint still reports existing formatting/explicit-any findings and is not clean. See `docs/readiness-preview-2026-12-18.md` for exact routes, scope and limitations.
+- [x] Lovable preview project reports `ready` and is synchronized to commit `5a5337a4decf68f49141841bfaa324c50e2d3392`. No publish/deploy action was performed in this repair pass.
+
+### Dependency security remediation
+- [x] The latest main-branch CI run `50229107687` confirmed lint, unit tests, TypeScript and production build pass, but dependency audit failed on Vite 8.2.4 and two node-semver resolutions.
+- [x] Created PR [#15](https://github.com/0710852673/studyradar/pull/15) to pin Vite to 8.2.6 and regenerate the lockfile with Bun's resolver. The temporary lock-refresh workflow completed successfully, including `bun audit`, CI lint, tests, TypeScript and build.
+- [ ] PR #15 normal pull-request CI must finish green before dependency remediation can be marked complete or merged. Do not merge without owner approval if repository branch protection/release settings indicate production deployment.
+
+### Remaining owner-controlled release gates
+- [ ] Live auth/OAuth/email confirmation, onboarding, cross-account RLS, saved-item/resource CRUD, contact/feedback submission, invite attribution, export/restore and admin data isolation need owner-authorized test accounts and a safe test window.
+- [ ] Achievement award RPC correction remains source-only; live award persistence is not verified and no production function was changed.
+- [ ] Pending Supabase migrations remain source-only until the owner approves backup, application and post-migration grants/RLS verification.
+- [ ] Historical `device_events` privacy/retention review, historical secret rotation, and confirmation that any previously deployed security-IP function is disabled remain owner actions. No historical records, secrets, production settings or retention were changed.
+- [ ] Final human desktop/mobile review and explicit release approval remain outstanding.
+
+**Release decision:** preview defects addressed and automated/source checks recorded; Study Radar 1.0 is **not yet fully release-ready** until PR #15 CI is green and owner-controlled production/security checks are completed. No 2.0 work started.
