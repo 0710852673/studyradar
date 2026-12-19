@@ -12,7 +12,11 @@ const localStorage = {
   setItem: (key, value) => values.set(key, value),
   removeItem: (key) => values.delete(key),
 };
-globalThis.window = { localStorage };
+Object.defineProperty(globalThis, "window", {
+  value: { localStorage },
+  configurable: true,
+  writable: true,
+});
 
 const profile = (track) => ({
   id: "admin-account",
