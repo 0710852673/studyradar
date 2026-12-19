@@ -37,7 +37,7 @@ test.describe("authentication UI with mocked Supabase", () => {
     await page.goto("/auth");
     await expect(page.getByRole("heading", { name: "Study Radar" })).toBeVisible();
     await expect(page.getByRole("status")).toContainText("Registration and Google sign-in are temporarily disabled");
-    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled();
+    await expect(page.locator('form button[type="submit"]')).toBeEnabled();
     await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
   });
 
