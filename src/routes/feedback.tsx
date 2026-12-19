@@ -60,20 +60,25 @@ function FeedbackPage() {
       return;
     }
     setBusy(true);
-    const { data: auth } = await supabase.auth.getUser();
-    const { error } = auth.user
-      ? await supabase
-          .from("feedback")
-          .insert({ user_id: auth.user.id, kind, message: text.slice(0, 2000), page: "/feedback" })
-      : { error: new Error("signed out") };
-    setBusy(false);
-    if (error) {
-      toast.error("Couldn't send feedback. Please try again.");
-      return;
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const { error } = auth.user
+        ? await supabase
+            .from("feedback")
+            .insert({ user_id: auth.user.id, kind, message: text.slice(0, 2000), page: "/feedback" })
+        : { error: new Error("signed out") };
+      if (error) {
+        toast.error("Couldn't send feedback. Please try again.");
+        return;
+      }
+      setMessage("");
+      toast.success("Thanks — the team will read this.");
+      void load();
+    } catch {
+      toast.error("Couldn't send feedback. Please check your connection and try again.");
+    } finally {
+      setBusy(false);
     }
-    setMessage("");
-    toast.success("Thanks — the team will read this.");
-    void load();
   };
 
   return (
