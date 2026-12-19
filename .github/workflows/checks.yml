@@ -15,8 +15,8 @@ concurrency:
 
 jobs:
   test-and-build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Block tracked environment files
@@ -41,6 +41,18 @@ jobs:
           bun run lint -- --rule 'prettier/prettier: off' --rule '@typescript-eslint/no-explicit-any: off'
       - name: Unit tests
         run: bun test tests
+      - name: Install isolated Playwright runner
+        run: npm install --prefix /tmp/studyradar-playwright --no-save --package-lock=false @playwright/test@1.58.2
+      - name: Install Chromium
+        run: /tmp/studyradar-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Playwright E2E smoke tests
+        env:
+          PLAYWRIGHT_TEST_MODULE: /tmp/studyradar-playwright/node_modules/@playwright/test
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_e2e_placeholder
+          SUPABASE_URL: https://example.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_e2e_placeholder
+        run: /tmp/studyradar-playwright/node_modules/.bin/playwright test
       - name: TypeScript
         run: bunx tsc --noEmit
       - name: Production build

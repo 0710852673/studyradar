@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireRestoreQuery } from "./restore-guards";
 
 const row = z.record(z.string(), z.unknown()) as unknown as z.ZodType<Row>;
 type Row = { id?: unknown; user_id?: unknown; [k: string]: unknown };
@@ -49,7 +50,10 @@ export const restoreBackup = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
 
-    const { data: profiles } = await db.from("profiles").select("id");
+    const profiles = requireRestoreQuery<{ id: string }[] | null>(
+      "profile lookup",
+      await db.from("profiles").select("id"),
+    );
     const users = new Set<string>((profiles ?? []).map((p: { id: string }) => p.id));
 
     const plan: [TableName, Row[]][] = [
@@ -69,7 +73,10 @@ export const restoreBackup = createServerFn({ method: "POST" })
 
       const existing = new Set<string>();
       for (let i = 0; i < ids.length; i += 500) {
-        const { data: got } = await db.from(table).select("id").in("id", ids.slice(i, i + 500));
+        const got = requireRestoreQuery<{ id: string }[] | null>(
+          `${table} existing-row lookup`,
+          await db.from(table).select("id").in("id", ids.slice(i, i + 500)),
+        );
         (got ?? []).forEach((g: { id: string }) => existing.add(g.id));
       }
       const fresh = owned.filter((r) => !existing.has(r.id as string));
@@ -87,12 +94,17 @@ export const restoreBackup = createServerFn({ method: "POST" })
       let verified = 0;
       if (!data.dryRun) {
         for (let i = 0; i < ids.length; i += 500) {
-          const { count } = await db
+          const result = await db
             .from(table)
             .select("id", { count: "exact", head: true })
             .in("id", ids.slice(i, i + 500));
-          verified += count ?? 0;
+          requireRestoreQuery(`${table} verification`, result);
+          verified += result.count ?? 0;
         }
+      }
+
+      if (!data.dryRun && verified !== ids.length) {
+        throw new Error(`${table}: restore verification incomplete (${verified}/${ids.length} rows found).`);
       }
 
       reports.push({

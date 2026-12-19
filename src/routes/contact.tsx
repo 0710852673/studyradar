@@ -46,21 +46,26 @@ function ContactPage() {
       return;
     }
     setBusy(true);
-    const { data: auth } = await supabase.auth.getUser();
-    const { error } = await supabase.from("contact_messages").insert({
-      topic,
-      name: name.trim().slice(0, 100),
-      email: email.trim().slice(0, 255),
-      message: message.trim().slice(0, 2000),
-      user_id: auth.user?.id ?? null,
-    });
-    setBusy(false);
-    if (error) {
-      toast.error("Couldn't send your message. Please try again.");
-      return;
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const { error } = await supabase.from("contact_messages").insert({
+        topic,
+        name: name.trim().slice(0, 100),
+        email: email.trim().slice(0, 255),
+        message: message.trim().slice(0, 2000),
+        user_id: auth.user?.id ?? null,
+      });
+      if (error) {
+        toast.error("Couldn't send your message. Please try again.");
+        return;
+      }
+      setSent(true);
+      toast.success("Message sent to the Study Radar team.");
+    } catch {
+      toast.error("Couldn't send your message. Please check your connection and try again.");
+    } finally {
+      setBusy(false);
     }
-    setSent(true);
-    toast.success("Message sent to the Study Radar team.");
   };
 
   return (
