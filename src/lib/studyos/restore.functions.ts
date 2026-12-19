@@ -50,7 +50,10 @@ export const restoreBackup = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
 
-    const profiles = requireRestoreQuery("profile lookup", await db.from("profiles").select("id"));
+    const profiles = requireRestoreQuery<{ id: string }[] | null>(
+      "profile lookup",
+      await db.from("profiles").select("id"),
+    );
     const users = new Set<string>((profiles ?? []).map((p: { id: string }) => p.id));
 
     const plan: [TableName, Row[]][] = [
@@ -70,7 +73,7 @@ export const restoreBackup = createServerFn({ method: "POST" })
 
       const existing = new Set<string>();
       for (let i = 0; i < ids.length; i += 500) {
-        const got = requireRestoreQuery(
+        const got = requireRestoreQuery<{ id: string }[] | null>(
           `${table} existing-row lookup`,
           await db.from(table).select("id").in("id", ids.slice(i, i + 500)),
         );
