@@ -91,8 +91,10 @@ Source baseline: `b4a808751b184e433cf51b06dbe383d0f829ccfd`. Work is isolated in
 - [x] Contact and feedback submissions now handle thrown request errors and always clear their busy state.
 - [x] Added migration execution/rollback/verification guidance, source-level security review, device-event privacy recommendations and historical credential-rotation checklist in `docs/migrations-and-privacy-review-2026-12-19.md`.
 - [x] Added E2E usage and environment documentation in `docs/e2e-testing-2026-12-19.md`.
-- [ ] PR #16 CI is pending; frozen install, lint, unit tests, Playwright, TypeScript, production build and dependency audit have not yet been confirmed for this branch.
+- [x] PR #16 CI run [50420043530](https://github.com/0710852673/studyradar/actions/runs/50420043530) passed on commit `96d20cb976e83fc5584b814aa5f73c52dfcc6b8e`: frozen Bun install, CI lint, 71 unit tests, Playwright Chromium, TypeScript, production build and dependency audit.
 - [ ] Live auth/OAuth/email, onboarding, student A/B RLS isolation, admin permissions, contact/feedback persistence, restore dry-run and real database behavior remain owner-authorized checks. Mocked Playwright is not live verification.
 - [ ] Production migrations, grants/RLS verification, historical secret rotation, deployed Edge Function inventory, device-event retention changes, human device review and release approval remain owner-only. No production data/settings/secrets/retention/deployment changes were made.
 
 **Release decision:** this PR adds useful automated smoke coverage and closes source-level error-handling gaps, but Study Radar 1.0 remains not release-ready until CI passes and owner-only live/security gates are completed.
+
+- [x] Re-ran the full CI workflow after fixing a Playwright runner OS mismatch, a mocked signup response/selector issue and an explicit TypeScript generic issue. Final run [50420043530](https://github.com/0710852673/studyradar/actions/runs/50420043530) is green. The test suite includes 71 Bun tests and 10 Playwright cases (7 public routes at 390px/1280px plus 3 mocked auth cases).
