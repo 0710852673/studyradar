@@ -44,12 +44,12 @@ test.describe("authentication UI with mocked Supabase", () => {
   test("enforces Terms consent before a mocked registration request", async ({ page }) => {
     await mockPublicAuthSettings(page, { signupsEnabled: true, googleLoginEnabled: true });
     let signupRequests = 0;
-    await page.route("**/auth/v1/signup", async (route) => {
+    await page.route("**/auth/v1/signup**", async (route) => {
       signupRequests += 1;
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ user: { id: "e2e-user", email: "e2e@example.invalid" }, session: null }),
+        body: JSON.stringify({ user: { id: "e2e-user", aud: "authenticated", role: "authenticated", email: "e2e@example.invalid", app_metadata: { provider: "email", providers: ["email"] }, user_metadata: { name: "Isolated E2E Student" }, identities: [], created_at: new Date().toISOString() }, session: null }),
       });
     });
 
@@ -63,7 +63,9 @@ test.describe("authentication UI with mocked Supabase", () => {
     expect(signupRequests).toBe(0);
 
     await page.getByRole("checkbox").check();
+    const signupResponse = page.waitForResponse((response) => response.url().includes("/auth/v1/signup"));
     await page.locator('form button[type="submit"]').click();
+    await expect(await signupResponse).toBeTruthy();
     await expect(page.getByText("Check your inbox")).toBeVisible();
     expect(signupRequests).toBe(1);
   });
