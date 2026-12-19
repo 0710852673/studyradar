@@ -58,12 +58,12 @@ test.describe("authentication UI with mocked Supabase", () => {
     await page.getByPlaceholder("Your name").fill("Isolated E2E Student");
     await page.getByPlaceholder("Email").fill("e2e@example.invalid");
     await page.getByPlaceholder("Password").fill("throwaway-password-123");
-    await page.getByRole("button", { name: "Create account", exact: true }).click();
+    await page.locator('form button[type="submit"]').click();
     await expect(page.getByRole("alert")).toContainText("Please accept the Terms and Privacy Policy");
     expect(signupRequests).toBe(0);
 
     await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: "Create account", exact: true }).click();
+    await page.locator('form button[type="submit"]').click();
     await expect(page.getByText("Check your inbox")).toBeVisible();
     expect(signupRequests).toBe(1);
   });
