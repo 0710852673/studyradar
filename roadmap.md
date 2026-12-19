@@ -78,3 +78,21 @@ This section supersedes the earlier statements above that said the current Lovab
 - [ ] Final human desktop/mobile review and explicit release approval remain outstanding.
 
 **Release decision:** preview defects addressed and automated/source checks recorded; Study Radar 1.0 is **not yet fully release-ready** until PR #15 CI is green and owner-controlled production/security checks are completed. No 2.0 work started.
+
+
+## Hardening pass — 2026-12-19 (PR #16)
+
+Source baseline: `b4a808751b184e433cf51b06dbe383d0f829ccfd`. Work is isolated in [PR #16](https://github.com/0710852673/studyradar/pull/16); do not merge until checks are green and deployment behavior is reviewed.
+
+- [x] Rechecked current main, roadmap, issue #1, PR #14, current CI, route/auth code, restore code, security helpers, migration sources and CI workflow. PR #14 is closed unmerged and superseded; its e2db99b/49220329063 baseline is stale.
+- [x] Added Playwright Chromium config and mocked public/auth UI tests. Public pages are checked at 390px and 1280px; auth settings failure, Terms consent before signup request, and disabled signup are covered. Tests use placeholder Supabase values and intercepted auth/RPC requests only.
+- [x] Added CI installation and execution of the pinned Playwright runner. The runner is installed in a temporary directory to avoid hand-editing or desynchronizing bun.lock.
+- [x] Fixed backup restore to stop when profile lookup, existing-row lookup or post-restore verification fails; it now rejects incomplete verification. Added focused unit tests for the fail-closed guard.
+- [x] Contact and feedback submissions now handle thrown request errors and always clear their busy state.
+- [x] Added migration execution/rollback/verification guidance, source-level security review, device-event privacy recommendations and historical credential-rotation checklist in `docs/migrations-and-privacy-review-2026-12-19.md`.
+- [x] Added E2E usage and environment documentation in `docs/e2e-testing-2026-12-19.md`.
+- [ ] PR #16 CI is pending; frozen install, lint, unit tests, Playwright, TypeScript, production build and dependency audit have not yet been confirmed for this branch.
+- [ ] Live auth/OAuth/email, onboarding, student A/B RLS isolation, admin permissions, contact/feedback persistence, restore dry-run and real database behavior remain owner-authorized checks. Mocked Playwright is not live verification.
+- [ ] Production migrations, grants/RLS verification, historical secret rotation, deployed Edge Function inventory, device-event retention changes, human device review and release approval remain owner-only. No production data/settings/secrets/retention/deployment changes were made.
+
+**Release decision:** this PR adds useful automated smoke coverage and closes source-level error-handling gaps, but Study Radar 1.0 remains not release-ready until CI passes and owner-only live/security gates are completed.
