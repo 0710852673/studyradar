@@ -78,3 +78,11 @@ This section supersedes the earlier statements above that said the current Lovab
 - [ ] Final human desktop/mobile review and explicit release approval remain outstanding.
 
 **Release decision:** preview defects addressed and automated/source checks recorded; Study Radar 1.0 is **not yet fully release-ready** until PR #15 CI is green and owner-controlled production/security checks are completed. No 2.0 work started.
+
+## Source-only follow-up — 2026-12-24
+
+- [x] Verify clean workspace `main` matches GitHub main at `b4a808751b184e433cf51b06dbe383d0f829ccfd` before editing; preserve newer dependency work.
+- [x] Review the unapplied named-constraint achievement correction and explicitly mark its new awards `skipped` for email; preserve historical migrations and saved records.
+- [x] Add focused correction safeguards; run all 71 tests, explicit TypeScript, production build, focused lint and CI-configured lint. See `docs/readiness-source-2026-12-24.md`.
+- [ ] Complete this pass's intercepted mobile/tablet/desktop browser checks and record only exercised flows.
+- [ ] Owner-approved application and live verification of the achievement function remain blocked; no SQL or production changes are allowed in this pass.

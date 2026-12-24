@@ -3,6 +3,9 @@
 -- Correct the ambiguous PL/pgSQL conflict target without touching any saved records.
 -- The authenticated user is derived from auth.uid(); callers cannot award another account.
 -- Unique (user_id, achievement_id) plus ON CONFLICT makes repeated syncs idempotent.
+-- This is the current replacement definition, not an applied migration.
+-- Prerequisite: achievement_awards has the unique constraint named below and email_status.
+-- New awards explicitly skip email, even if the older table default is still pending.
 
 CREATE OR REPLACE FUNCTION public.award_my_eligible_achievements()
 RETURNS TABLE (
@@ -51,8 +54,8 @@ BEGIN
 
   RETURN QUERY
   INSERT INTO public.achievement_awards
-    (user_id, achievement_id, title, description)
-  SELECT v_user_id, eligible.achievement_id, eligible.title, eligible.description
+    (user_id, achievement_id, title, description, email_status)
+  SELECT v_user_id, eligible.achievement_id, eligible.title, eligible.description, 'skipped'
   FROM (
     VALUES
       ('first', 'The First Step', 'Log your very first study session', v_session_count >= 1),
