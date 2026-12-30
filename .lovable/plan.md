@@ -1,6 +1,6 @@
 # Study Radar: independent Supabase + Vercel migration plan
 
-## Audit and ownership
+## Audit result
 
 Read-only audit only: no code, environment, database, auth, secret, deployment, DNS, or published-Lovable changes. No secret values or individual student records were read.
 
