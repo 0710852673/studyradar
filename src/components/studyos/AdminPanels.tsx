@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { fmtHours } from "@/lib/studyos/analytics";
 import {
-  activeWithin, countBy, dailyMinutes, dailySignups, download, sumMinutes,
+  minutesBySubject, activeWithin, countBy, dailyMinutes, dailySignups, download, sumMinutes,
   summarizeActivity, toCsv, withinDays,
   type AdminAchievement, type AdminAudit, type AdminChapter, type AdminDevice, type AdminEvent, type AdminMark, type AdminProfile, type AdminReferral, type AdminSession,
   type AdminSnapshot, type AdminWaste,
@@ -59,7 +59,7 @@ export function Overview({ people, allSessions, sessions, wasted, marks, chapter
   const failedEmails = snap.achievements.filter((award) => award.email_status === "failed").length;
   const chartDays = rangeDays ?? 30;
   const trackCounts = countBy(people, (person) => person.track);
-  const subjectStudy = countBy(sessions, (session) => session.subject).slice(0, 8);
+  const subjectStudy = minutesBySubject(sessions).slice(0, 8);
   const subjectMax = Math.max(1, ...subjectStudy.map((row) => row[1]));
   const rangeLabel = rangeDays ? `last ${rangeDays} days` : "all recorded time";
   return <div className="space-y-4">
@@ -92,8 +92,8 @@ export function Analytics({ people, sessions, wasted, marks, chapters, devices, 
   devices: AdminDevice[]; referrals: AdminReferral[]; rangeDays: number | null;
 }) {
   const chartDays = rangeDays ?? 30;
-  const subjectMinutes = countBy(sessions, (row) => row.subject);
-  const subjectWaste = countBy(wasted, () => "All wasted time");
+  const subjectMinutes = minutesBySubject(sessions);
+  const subjectWaste = [["All wasted time", sumMinutes(wasted)]] as [string, number][];
   const markRows = marks.map((mark) => ({ subject: mark.subject, exam: mark.exam_name, percentage: mark.total ? Math.round(mark.marks / mark.total * 1000) / 10 : 0, date: mark.date }));
   const featureUsage = countBy(devices.filter((row) => withinDays(row.created_at, rangeDays)), (row) => row.path);
   const exportDaily = () => {
@@ -105,7 +105,7 @@ export function Analytics({ people, sessions, wasted, marks, chapters, devices, 
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-elevated p-4"><div><h2 className="text-sm font-semibold">Metric exports</h2><p className="mt-1 text-xs text-muted-foreground">Aggregates only. Study and wasted minutes are exported in separate columns.</p></div><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={exportDaily}><Download className="mr-1.5 h-3.5 w-3.5" />Daily CSV</Button><Button size="sm" variant="outline" disabled={!markRows.length} onClick={() => download("study-radar-marks-aggregate.csv", toCsv(markRows), "text/csv")}><Download className="mr-1.5 h-3.5 w-3.5" />Marks CSV</Button></div></div>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><Card label="Study sessions" value={String(sessions.length)} icon={Activity} /><Card label="Average study entry" value={fmtHours(sessions.length ? Math.round(sumMinutes(sessions) / sessions.length) : 0)} icon={Clock} /><Card label="Wasted-time entries" value={String(wasted.length)} icon={AlertTriangle} /><Card label="Recorded referral signups" value={String(referrals.length)} icon={Link2} hint="Only completed, database-recorded attribution" /></div>
     <div className="grid gap-4 xl:grid-cols-2"><Block title="Study time by subject"><SubjectBars rows={subjectMinutes} /></Block><Block title="Exam track comparison"><div className="space-y-2">{countBy(people, (row) => row.track).map(([track, count]) => { const ids = new Set(people.filter((p) => p.track === track).map((p) => p.id)); return <KV key={track} label={`${track} · ${count} students`} value={`${fmtHours(sumMinutes(sessions.filter((s) => ids.has(s.user_id))))} study · ${fmtHours(sumMinutes(wasted.filter((w) => ids.has(w.user_id))))} wasted`} />; })}</div></Block></div>
-    <div className="grid gap-4 xl:grid-cols-2"><Block title="Average marks by subject"><MarkAverages marks={marks} /></Block><Block title="Consented feature usage"><div className="space-y-2">{featureUsage.slice(0, 12).map(([page, count]) => <KV key={page} label={page} value={`${count} events`} />)}{!featureUsage.length ? <Empty text="No consented feature activity in this range." /> : null}</div><p className="mt-3 text-[10px] text-muted-foreground">Optional product analytics only; not total feature adoption.</p></Block></div>
+    <div className="grid gap-4 xl:grid-cols-2"><Block title="Average marks by subject"><MarkAverages marks={marks} /></Block><Block title="Historical page-category events"><div className="space-y-2">{featureUsage.slice(0, 12).map(([page, count]) => <KV key={page} label={page} value={`${count} events`} />)}{!featureUsage.length ? <Empty text="No historical page activity in this range." /> : null}</div><p className="mt-3 text-[10px] text-muted-foreground">New app activity collection is disabled. Historical consent cannot be verified; these are not adoption or visitor metrics.</p></Block></div>
     <Block title="Syllabus progress"><div className="grid gap-2 sm:grid-cols-3"><KV label="Completed" value={String(chapters.filter((c) => c.status === "done").length)} /><KV label="In progress" value={String(chapters.filter((c) => c.status === "doing" || c.status === "in_progress").length)} /><KV label="Not started" value={String(chapters.filter((c) => c.status === "todo").length)} /></div></Block>
     <p className="text-[10px] text-muted-foreground">Marks are record-level exports, not student identifiers. Subject wasted-time total: {fmtHours(subjectWaste[0]?.[1] ?? 0)}. No referral conversion rate is inferred beyond recorded signups.</p>
   </div>;
@@ -116,7 +116,7 @@ function MarkAverages({ marks }: { marks: AdminMark[] }) { const values = new Ma
 export function VisitorPanel() {
   return <div className="space-y-4">
     <div className="rounded-2xl border border-primary/25 bg-primary/[0.06] p-5">
-      <div className="flex items-start gap-3"><Globe className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h2 className="text-sm font-semibold">Anonymous visitor analytics are not connected to this admin dataset</h2><p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted-foreground">The current first-party app telemetry records consented activity for signed-in accounts. It does not create anonymous visitor IDs, source attribution or an anonymous conversion funnel. We keep those metrics unavailable rather than presenting registered-user activity as website visitors.</p></div></div>
+      <div className="flex items-start gap-3"><Globe className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h2 className="text-sm font-semibold">Anonymous visitor analytics are not connected to this admin dataset</h2><p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted-foreground">New first-party activity collection is disabled. Historical records do not prove consent. It does not create anonymous visitor IDs, source attribution or an anonymous conversion funnel. We keep those metrics unavailable rather than presenting registered-user activity as website visitors.</p></div></div>
     </div>
     <div className="grid gap-3 sm:grid-cols-3">
       <Card label="Anonymous unique visitors" value="Unavailable" icon={Globe} hint="No anonymous visitor identifier is collected." />
@@ -125,8 +125,8 @@ export function VisitorPanel() {
     </div>
     <Block title="What is available today">
       <div className="space-y-3 text-xs leading-relaxed text-muted-foreground">
-        <KV label="Registered student activity" value="Available in Activity & devices" />
-        <KV label="Consented page-category events" value="Available in Activity & devices" />
+        <KV label="Registered student activity" value="Historical records only; consent unverified" />
+        <KV label="Consented page-category events" value="Historical records only; consent unverified" />
         <KV label="Real account registrations" value="Available in Overview and Analytics" />
         <KV label="Anonymous visitor and acquisition metrics" value="Not collected" />
       </div>
@@ -140,7 +140,7 @@ export function ActivityPanel({ devices, people, query, onQuery }: { devices: Ad
   const names = new Map(people.map((person) => [person.id, person.name]));
   const term = query.trim().toLowerCase();
   const rows = devices.filter((row) => `${row.kind} ${row.path ?? ""} ${row.platform ?? ""} ${row.user_id ? names.get(row.user_id) ?? "registered" : "account not stored"}`.toLowerCase().includes(term));
-  return <div className="space-y-4"><div className="rounded-xl border border-border bg-elevated p-4 text-xs leading-relaxed text-muted-foreground">Minimal activity records only. “Account not stored” means the event cannot be classified as anonymous or registered; it is not counted as a unique visitor. No IP, city, screen size, timezone or raw user agent is queried.</div><SearchBar value={query} onChange={onQuery} placeholder="Event, student, page or device class…" /><div className="space-y-1.5">{rows.slice(0, 400).map((row) => <div key={row.id} className="rounded-lg border border-border bg-elevated px-3 py-2 text-xs"><div className="flex flex-wrap items-center justify-between gap-2"><span>{row.kind} · {row.user_id ? names.get(row.user_id) ?? "Registered student" : "Account not stored"} · {row.path ?? "other"}</span><span className="num text-muted-foreground">{new Date(row.created_at).toLocaleString()}</span></div><p className="mt-1 text-muted-foreground">{row.platform || "No coarse device label"}</p></div>)}{!rows.length ? <Empty text="No matching consented activity." /> : null}</div></div>;
+  return <div className="space-y-4"><div className="rounded-xl border border-border bg-elevated p-4 text-xs leading-relaxed text-muted-foreground">Historical activity records; consent is not verified. New activity collection is disabled. “Account not stored” means the event cannot be classified as anonymous or registered; it is not counted as a unique visitor. No IP, city, screen size, timezone or raw user agent is queried.</div><SearchBar value={query} onChange={onQuery} placeholder="Event, student, page or device class…" /><div className="space-y-1.5">{rows.slice(0, 400).map((row) => <div key={row.id} className="rounded-lg border border-border bg-elevated px-3 py-2 text-xs"><div className="flex flex-wrap items-center justify-between gap-2"><span>{row.kind} · {row.user_id ? names.get(row.user_id) ?? "Registered student" : "Account not stored"} · {row.path ?? "other"}</span><span className="num text-muted-foreground">{new Date(row.created_at).toLocaleString()}</span></div><p className="mt-1 text-muted-foreground">{row.platform || "No coarse device label"}</p></div>)}{!rows.length ? <Empty text="No matching historical activity." /> : null}</div></div>;
 }
 
 export function SecurityPanel({ events, audit, query, onQuery }: { events: AdminEvent[]; audit: AdminAudit[]; query: string; onQuery: (value: string) => void }) {

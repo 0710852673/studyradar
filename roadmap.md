@@ -86,3 +86,14 @@ This section supersedes the earlier statements above that said the current Lovab
 - [x] Add focused correction safeguards; run all 71 tests, explicit TypeScript, production build, focused lint and CI-configured lint. See `docs/readiness-source-2026-12-24.md`.
 - [ ] Complete this pass's intercepted mobile/tablet/desktop browser checks and record only exercised flows.
 - [ ] Owner-approved application and live verification of the achievement function remain blocked; no SQL or production changes are allowed in this pass.
+
+## Active readiness pass — 2026-12-30
+
+- [x] Verify clean workspace main matches public GitHub main at d4d3e735c2834ea30178a5c1e937825bab879bf5.
+- [x] Inspect prior requests, readiness reports, CI, live award definition, event policies/grants and email setup read-only.
+- [ ] Correct confirmed source analytics/security/notification defects and dependency advisory.
+- [ ] Prepare database-backed notification/read-state SQL for explicit approval; do not apply.
+- [ ] Run final tests, typecheck, lint, audit, production build and intercepted browser checks.
+- [ ] Owner-approved backup and schema application: live award saving and durable notice state remain blocked.
+- [ ] Visitor provider integration and security correlation remain disabled pending verified configuration and privacy review.
+- [ ] Email provider/sender and opt-in delivery are absent; sending remains disabled.

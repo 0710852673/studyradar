@@ -88,7 +88,7 @@ function AdminPage() {
   const marks = useMemo(() => platformRows(snap.marks, people), [snap.marks, people]);
   const chapters = useMemo(() => platformRows(snap.chapters, people), [snap.chapters, people]);
   const achievements = useMemo(() => platformRows(snap.achievements, people), [snap.achievements, people]);
-  const devices = useMemo(() => snap.devices.filter((row) => !row.user_id || realIds.has(row.user_id)), [snap.devices, realIds]);
+  const devices = useMemo(() => snap.devices.filter((row) => (!row.user_id || realIds.has(row.user_id)) && withinDays(row.created_at, rangeDays)), [snap.devices, realIds, rangeDays]);
   const rangedSessions = sessions.filter((row) => withinDays(row.date, rangeDays));
   const rangedWasted = wasted.filter((row) => withinDays(row.date, rangeDays));
   const rangedMarks = marks.filter((row) => withinDays(row.date, rangeDays));

@@ -43,8 +43,8 @@ const SECTIONS: { h: string; p: string[]; list?: string[] }[] = [
       "Wasted-time logs: duration, date and optional reason",
       "Optional school, grade, town, district, mobile, guardian contact details and biography that you choose to enter; these are not required for study tracking",
       "Marks: exam name, subject, score, total and date",
-      "Syllabus/chapter progress and achievement history",
-      "Problem reports you submit, including any screenshot you attach",
+      "Syllabus/chapter progress, achievement history and account notification read state where account-history storage is available",
+      "Contact and feedback reports you submit",
     ],
   },
   {
@@ -77,7 +77,7 @@ const SECTIONS: { h: string; p: string[]; list?: string[] }[] = [
     h: "6. Automated validation and essential telemetry",
     p: [
       "Signup and account forms use automated input validation to check required fields, email formatting and basic password requirements before submission. The authentication provider performs its own validation and credential handling. Study Radar does not send signup details or passwords to an AI model, and passwords are not written to application telemetry.",
-      "For service reliability and account security, the app may record authentication event types and outcomes, the email entered during a failed sign-in, limited error details, browser user-agent information and the page path. These operational records are not optional product analytics and are used to diagnose failures and protect accounts. Application-level IP event logging is disabled; infrastructure and authentication providers may still process network information, including IP addresses, as part of delivering and protecting their services. Qualified Sri Lankan privacy review is still needed, including applicable legal grounds and protections for minors; we do not claim legal compliance.",
+      "For service reliability and account security, the app may record authentication event types and outcomes, only an allow-listed failed-sign-in event type and the coarse /auth page category, without email, account attribution, raw user-agent text or error details. These operational records are not optional product analytics and are used to diagnose failures and protect accounts. Application-level IP event logging is disabled; infrastructure and authentication providers may still process network information, including IP addresses, as part of delivering and protecting their services. Qualified Sri Lankan privacy review is still needed, including applicable legal grounds and protections for minors; we do not claim legal compliance.",
     ],
   },
   {
@@ -108,7 +108,7 @@ const SECTIONS: { h: string; p: string[]; list?: string[] }[] = [
   {
     h: "11. Retention",
     p: [
-      "Account and study data are retained while your account exists. The application-level IP security logging function is currently disabled. Historical device activity records may still contain IP/location and email collected by earlier implementations; those records have not been removed and their retention requires review. Provider backups and operational logs may follow separate retention periods.",
+      "Account and study data, awards and notification history are retained while your account exists; marking a notice read does not delete it. Account-history storage is awaiting an approved database update; until available, the app preserves existing device notices and clearly identifies device-only read state. The application-level IP security logging function is currently disabled. Historical device activity records may still contain IP/location and email collected by earlier implementations; those records have not been removed and their retention requires review. Provider backups and operational logs may follow separate retention periods.",
     ],
   },
   {

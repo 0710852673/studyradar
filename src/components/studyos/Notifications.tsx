@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Bell, ShieldAlert, Sparkles, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { parseNoticeHistory } from "@/lib/studyos/notification-history";
 import { useStudyOS } from "@/lib/studyos/store";
 import { canSyncAchievements, syncAchievementNotices } from "@/lib/studyos/achievement-sync";
 import {
-  clearNotices,
   getNotices,
   markAllRead,
   pushNotice,
@@ -16,16 +16,74 @@ import {
   type Notice,
 } from "@/lib/studyos/notifications";
 
-function useNotices(userId: string | null) {
+function useNotices(userId: string | null, preview: boolean, sessions: unknown) {
   const [list, setList] = useState<Notice[]>([]);
-  const sync = useCallback(() => {
-    setList(userId ? [...getNotices(userId)] : []);
-  }, [userId]);
+  const [durable, setDurable] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const [historyError, setHistoryError] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   useEffect(() => {
-    sync();
-    return subscribeNotices(sync);
-  }, [sync]);
-  return list;
+    let alive = true;
+    setDurable(false);
+    setHistoryError(false);
+    setList(userId ? [...getNotices(userId)] : []);
+    setUnread(userId ? getNotices(userId).filter((notice) => !notice.read).length : 0);
+    if (!userId || preview) return;
+    let loaded = false;
+    const load = async () => {
+      try {
+        const result = await supabase.rpc("get_my_notification_history" as never);
+        if (result.error) throw result.error;
+        const history = parseNoticeHistory(result.data);
+        if (!alive) return;
+        loaded = true;
+        setList(history.notices);
+        setUnread(history.unread);
+        setDurable(true);
+        setHistoryError(false);
+      } catch {
+        if (alive) {
+          setHistoryError(true);
+          if (!loaded) {
+            setList([...getNotices(userId)]);
+            setUnread(getNotices(userId).filter((notice) => !notice.read).length);
+          }
+        }
+      }
+    };
+    const cached = () => {
+      if (!alive) return;
+      void load();
+    };
+    const unsubscribe = subscribeNotices(cached);
+    void load();
+    window.addEventListener("focus", cached);
+    return () => {
+      alive = false;
+      unsubscribe();
+      window.removeEventListener("focus", cached);
+    };
+  }, [userId, preview, sessions, refresh]);
+  const markRead = async () => {
+    if (!userId) return;
+    if (!durable) {
+      markAllRead(userId);
+      setList([...getNotices(userId)]);
+      setUnread(0);
+      return;
+    }
+    try {
+      const { error } = await supabase.rpc("mark_my_notifications_read" as never);
+      if (error) {
+        setHistoryError(true);
+        return;
+      }
+      setRefresh((value) => value + 1);
+    } catch {
+      setHistoryError(true);
+    }
+  };
+  return { list, unread, durable, historyError, markRead };
 }
 
 function when(ts: number) {
@@ -103,7 +161,7 @@ function useNotificationWatchers() {
       const since = new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString();
       const { data: rows } = await supabase
         .from("security_events")
-        .select("id, kind, severity, email, detail, created_at")
+        .select("id, kind, severity, created_at")
         .neq("severity", "info")
         .gte("created_at", since)
         .order("created_at", { ascending: false })
@@ -114,18 +172,17 @@ function useNotificationWatchers() {
           id: `sec:${r.id}`,
           kind: "security",
           title: `Security: ${r.kind}`,
-          body: [r.email, r.detail].filter(Boolean).join(" · ") || "Review the Security tab.",
+          body: "Review the Security tab. Client-reported events are unverified.",
           at: new Date(r.created_at as string).getTime(),
         });
         if (isNew && r.severity === "critical") {
-          toast.error(`Security alert: ${r.kind}`, { description: r.email ?? undefined });
+          toast.error(`Security alert: ${r.kind}`);
         }
       }
 
       const { data: awards } = await supabase
         .from("achievement_awards")
         .select("id, user_id, title, awarded_at, email_status")
-        .neq("email_status", "skipped")
         .gte("awarded_at", since)
         .order("awarded_at", { ascending: false })
         .limit(30);
@@ -163,18 +220,21 @@ function useNotificationWatchers() {
 const ICON = { achievement: Trophy, security: ShieldAlert, system: Sparkles } as const;
 
 export function NotificationBell({ className }: { className?: string }) {
-  const { session, profile, isAdminPreviewData } = useStudyOS();
+  const { session, profile, isAdminPreviewData, data } = useStudyOS();
   const userId = isAdminPreviewData ? (profile?.id ?? null) : (session?.user?.id ?? null);
   const awardSyncError = useNotificationWatchers();
-  const list = useNotices(userId);
-  const unread = list.filter((n) => !n.read).length;
+  const { list, unread, durable, historyError, markRead } = useNotices(
+    userId,
+    isAdminPreviewData,
+    data.sessions,
+  );
 
   if (!userId) return null;
 
   return (
     <Popover
       onOpenChange={(open) => {
-        if (!open) markAllRead(userId);
+        if (!open) void markRead();
       }}
     >
       <PopoverTrigger asChild>
@@ -197,11 +257,25 @@ export function NotificationBell({ className }: { className?: string }) {
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <p className="text-sm font-medium">Notifications</p>
           {list.length ? (
-            <Button variant="ghost" size="sm" onClick={() => clearNotices(userId)}>
-              Clear
+            <Button variant="ghost" size="sm" onClick={() => void markRead()}>
+              Mark all read
             </Button>
           ) : null}
         </div>
+        {historyError ? (
+          <p
+            role="status"
+            className="border-b border-border px-4 py-3 text-xs text-muted-foreground"
+          >
+            Notification history could not sync. Existing device notices are preserved; read state
+            is device-only until history is available.
+          </p>
+        ) : null}
+        {durable ? (
+          <p className="px-4 pt-3 text-xs text-muted-foreground">
+            Saved account history · latest 40 notifications
+          </p>
+        ) : null}
         {awardSyncError ? (
           <p
             role="status"

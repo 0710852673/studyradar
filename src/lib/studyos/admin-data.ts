@@ -280,3 +280,10 @@ export function openPdfReport(title: string, subtitle: string, sections: PdfRepo
   popup.document.close();
   return true;
 }
+
+/** Sum durations, never count entries and format the count as minutes. */
+export function minutesBySubject(rows: { subject: string; minutes: number }[]): [string, number][] {
+  const totals = new Map<string, number>();
+  for (const row of rows) totals.set(row.subject, (totals.get(row.subject) ?? 0) + Number(row.minutes));
+  return [...totals.entries()].sort((a, b) => b[1] - a[1]);
+}
