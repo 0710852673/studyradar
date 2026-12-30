@@ -1,43 +1,26 @@
 # Study Radar: independent Supabase + Vercel migration plan
 
-## Audit result and boundaries
+## Audit and ownership
 
 Read-only audit only: no code, environment, database, auth, secret, deployment, DNS, or published-Lovable changes. No secret values or individual student records were read.
 
-- The connected backend is **Lovable-managed** and healthy (`Managed by Lovable: true`). The project reference named in the request is not this workspace's reported reference; no independent Supabase connector is available, so that project's ownership/access is unverified. Confirm it in the owner's Supabase account.
+- The connected backend is **Lovable-managed** and healthy. The project reference named in the request is not this workspace's reported reference; no independent Supabase connector is available, so that project's ownership/access is unverified. Confirm it in the owner's Supabase account.
 - Current revision `b7b59dc`; clean tree; `main`/`origin/main` match. `bun.lock` exists; no `vercel.json` or Vercel settings are in source.
-- Official export: **More → Database → Manage → Settings → Export project data**. The `.backup` includes schema/data, auth users and password hashes; it excludes storage files, provider settings, secrets, API keys and Edge Function code. Restore with PostgreSQL 16+ `pg_restore`; inspect with `pg_restore --list`, never use `--clean` blindly. Keep the current Lovable URL/database live and untouched during preparation.
+- Official export: **More → Database → Manage → Settings → Export project data**. It includes schema/data, auth users and password hashes, but excludes storage files, provider settings, secrets, API keys and Edge Function code. Restore with PostgreSQL 16+ `pg_restore`; inspect with `pg_restore --list`, never use `--clean` blindly. Keep the current Lovable URL/database live and untouched during preparation.
 
 ## Inventory
 
-### Schemas and tables
-
 `public` is app-owned. `auth`, `storage`, `realtime`, `vault`, `graphql`, `graphql_public`, `extensions`, `pgbouncer`, `pg_toast`, `supabase_migrations` are provider-managed; do not hand-recreate them. `drizzle` is migration history only (`drizzle/schema.ts` blank; no runtime script).
 
-The 18 public tables are:
+**Public tables (18):** `achievement_awards`, `admin_audit_events`, `chapters`, `contact_messages`, `device_events`, `feedback`, `marks`, `profiles`, `referral_codes`, `referral_signups`, `resource_suggestions`, `resources`, `saved_items`, `security_events`, `site_settings`, `study_sessions`, `user_roles`, `wasted_time`.
 
-```text
-achievement_awards; admin_audit_events; chapters; contact_messages; device_events;
-feedback; marks; profiles; referral_codes; referral_signups; resource_suggestions;
-resources; saved_items; security_events; site_settings; study_sessions; user_roles;
-wasted_time.
-```
+Before implementation, export the complete live column/default/nullability definitions plus `pg_constraint`, `pg_indexes`, `pg_policies`, `pg_trigger` and `pg_proc` into a migration worksheet. Important fields include `profiles(id,terms_accepted_at,avatar_url,suspended,...)`, `user_roles(user_id,role)`, student `user_id` links, `achievement_awards(user_id,achievement_id,email_status)`, resource/suggestion `normalized_url/status`, `saved_items(user_id,item_key)`, and legacy `device_events(ip,country,region,city,user_agent,...)`/`security_events(email,detail,user_agent,...)`.
 
-The live column inventory was queried from `information_schema.columns`. Before implementation, export the complete column/default/nullability definitions alongside `pg_constraint`, `pg_indexes`, `pg_policies`, `pg_trigger` and `pg_proc` into the migration worksheet. Important columns include `profiles(id,terms_accepted_at,avatar_url,suspended,...)`, `user_roles(user_id,role)`, all student `user_id` links, `achievement_awards(user_id,achievement_id,email_status)`, resource/suggestion `normalized_url/status`, `saved_items(user_id,item_key)`, and legacy `device_events(ip,country,region,city,user_agent,...)`/`security_events(email,detail,user_agent,...)`.
-
-### Constraints, indexes and RLS
-
-UUID PKs; `auth.users` FKs on profiles, roles, sessions, marks, chapters, wasted time, awards, device events, referral codes and both referral-signup user columns. Unique/check rules include award `(user_id,achievement_id)`, referral code/referred user, resource normalized URL, saved `(user_id,item_key)`, partial open-suggestion link, resource/feedback/status/exam checks, contact/feedback lengths, achievement email state, referral self-reference, and study/marks integrity guards. Indexes cover those keys plus user/date, user/created-at, resource directory/suggestions, activity/security created-at and award dates.
-
-RLS policy counts: awards 1, audit 1, chapters 5, contact 4, device 2, feedback 4, marks 5, profiles 5, referral_codes 0, referral_signups 1, suggestions 3, resources 4, saved 3, security 2, settings 3, sessions 5, roles 3, wasted 4. Device events: admin read/delete, no client insert. Security events: admin read plus limited failed-sign-in insert. Settings: admin read plus narrow public RPCs. Referral codes: RLS enabled, no policy. Legacy IP/location fields remain restricted; do not re-enable raw-IP collection.
-
-### Triggers, functions, storage, auth and jobs
-
-Public triggers: `achievement_awards_local_only`, contact/feedback audit, profile moderation/updated-at, suggestion prepare/audit, resource prepare/audit/delete-audit, settings audit/updated-at. Auth triggers: `on_auth_user_created`, `on_auth_user_referred`.
-
-Functions/RPCs: `award_my_eligible_achievements`, `capture_referral_signup`, `get_my_referral_code`, `get_public_auth_settings`, `get_public_site_settings`, `handle_new_user`, `has_role`, `keep_achievement_awards_local`, `normalize_resource_url`, `prepare_resource`, `prepare_resource_suggestion`, `protect_profile_moderation`, `record_admin_audit`, `record_my_referral`, `review_resource_suggestion`, `set_updated_at`. Most are `SECURITY DEFINER`; several are anonymously executable, including the award RPC (which rejects null `auth.uid()`). The live award function still has ambiguous `ON CONFLICT (user_id,achievement_id)`; `docs/pending-achievement-function-fix.sql` is unapplied and uses the named constraint plus `email_status='skipped'`. `supabase_realtime` publishes `achievement_awards`; no client `channel()` use was found.
-
-- `avatars`: private, one object; `profiles.avatar_url` stores `<user-id>/avatar-...` and uses signed URLs. `database_export_24_12_26`: private, one object; treat as an archive. Four storage policies cover own avatar upload/update/delete and owner/admin read. Preserve bucket names/object keys; ordinary re-uploads may change object IDs/metadata.
+- UUID PKs and `auth.users` FKs exist on profiles, roles, sessions, marks, chapters, wasted time, awards, device events, referral codes and both referral-signup user columns. Unique/check rules include award `(user_id,achievement_id)`, referral code/referred user, resource normalized URL, saved `(user_id,item_key)`, partial open-suggestion link, resource/feedback/status/exam checks, contact/feedback lengths, achievement email state, referral self-reference, and study/marks integrity guards. Indexes cover those keys plus user/date, user/created-at, resource directory/suggestions, activity/security created-at and award dates.
+- RLS policy counts: awards 1, audit 1, chapters 5, contact 4, device 2, feedback 4, marks 5, profiles 5, referral_codes 0, referral_signups 1, suggestions 3, resources 4, saved 3, security 2, settings 3, sessions 5, roles 3, wasted 4. Device events: admin read/delete, no client insert. Security events: admin read plus limited failed-sign-in insert. Settings: admin read plus narrow public RPCs. Referral codes: RLS enabled, no policy. Keep legacy IP/location restricted; do not re-enable raw-IP collection.
+- Public triggers: `achievement_awards_local_only`, contact/feedback audit, profile moderation/updated-at, suggestion prepare/audit, resource prepare/audit/delete-audit, settings audit/updated-at. Auth triggers: `on_auth_user_created`, `on_auth_user_referred`.
+- Functions/RPCs: `award_my_eligible_achievements`, `capture_referral_signup`, `get_my_referral_code`, `get_public_auth_settings`, `get_public_site_settings`, `handle_new_user`, `has_role`, `keep_achievement_awards_local`, `normalize_resource_url`, `prepare_resource`, `prepare_resource_suggestion`, `protect_profile_moderation`, `record_admin_audit`, `record_my_referral`, `review_resource_suggestion`, `set_updated_at`. Most are `SECURITY DEFINER`; several are anonymously executable, including the award RPC. The live award function still has ambiguous `ON CONFLICT (user_id,achievement_id)`; `docs/pending-achievement-function-fix.sql` is unapplied and uses the named constraint plus `email_status='skipped'`. `supabase_realtime` publishes `achievement_awards`; no client `channel()` use was found.
+- Storage: `avatars` private/one object; `database_export_24_12_26` private/one archive object. `profiles.avatar_url` stores `<user-id>/avatar-...` and uses signed URLs. Four policies cover own avatar upload/update/delete and owner/admin read. Preserve bucket names/object keys; ordinary re-uploads may change object IDs/metadata.
 - Auth: 14 users, 16 identities (6 email, 10 Google), 14 profiles, 15 role rows. Google uses the Lovable broker. The OAuth-server report concerns MCP (disabled), not Google. SMTP, email-confirmation and provider credentials are not fully visible read-only.
 - `notify-achievement` returns 410. `log-security-ip` is disabled, raw-IP based, `verify_jwt=false`; `security_ip_events` is absent and no cron job was verified. Do not deploy either or run `.github/workflows/deploy-security-ip.yml`.
 - Extensions: `pgcrypto`, `uuid-ossp`, `pg_stat_statements`, `supabase_vault`, `plpgsql`; no `pg_cron`/`cron.job`. Only managed `LOVABLE_API_KEY` was listed in workspace secrets; no mail-provider secret was found. Never export/request the Cloud service-role key.
@@ -68,9 +51,7 @@ Do not replay every file: `supabase_migrations` records only the first eight tim
 20261211100000_reliable_achievement_awards.sql
 ```
 
-Apply in that order only after review: replace the early open event policies, remove obsolete public writes, exclude seed/backfill, correct the lock-down migration's client security-event grants, reconcile live/source policy differences, and replace the award function's ambiguous conflict with `docs/pending-achievement-function-fix.sql`.
-
-Exclude `20260808052746_407a148b-093e-4882-8b68-3662d81c3c88.sql` (demo seed), `20261110100000_security_ip_logging.sql` (raw IP), and `20261110120000_update_ol_al_exam_start_dates.sql`/`20261110123000_update_2028_exam_start_dates.sql` (data changes) unless separately approved. Do not replay `drizzle/migrations/*` alongside this sequence or copy `supabase/config.toml` unchanged.
+Review in that order: replace early open event policies, remove obsolete public writes, exclude seed/backfill, correct unsafe client security-event grants, reconcile live/source policy differences, and use the pending named-constraint award correction. Exclude `20260808052746_407a148b-093e-4882-8b68-3662d81c3c88.sql` (demo seed), `20261110100000_security_ip_logging.sql` (raw IP), and `20261110120000_update_ol_al_exam_start_dates.sql`/`20261110123000_update_2028_exam_start_dates.sql` (data changes) unless separately approved. Do not replay `drizzle/migrations/*` alongside this sequence or copy `supabase/config.toml` unchanged.
 
 ## Data/auth/storage transfer
 
