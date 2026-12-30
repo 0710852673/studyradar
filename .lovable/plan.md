@@ -14,7 +14,7 @@ Read-only audit only: no code, environment, database, auth, secret, deployment, 
 
 **Public tables (18):** `achievement_awards`, `admin_audit_events`, `chapters`, `contact_messages`, `device_events`, `feedback`, `marks`, `profiles`, `referral_codes`, `referral_signups`, `resource_suggestions`, `resources`, `saved_items`, `security_events`, `site_settings`, `study_sessions`, `user_roles`, `wasted_time`.
 
-Before implementation, export complete live column/default/nullability definitions plus `pg_constraint`, `pg_indexes`, `pg_policies`, `pg_trigger` and `pg_proc` into a migration worksheet. Important fields include `profiles(id,terms_accepted_at,avatar_url,suspended,...)`, `user_roles(user_id,role)`, student `user_id` links, `achievement_awards(user_id,achievement_id,email_status)`, resource/suggestion `normalized_url/status`, `saved_items(user_id,item_key)`, and legacy `device_events(ip,country,region,city,user_agent,...)`/`security_events(email,detail,user_agent,...)`.
+Before implementation, export live columns/defaults/nullability plus `pg_constraint`, `pg_indexes`, `pg_policies`, `pg_trigger` and `pg_proc` into a worksheet. Sensitive legacy fields include `device_events(ip,country,region,city,user_agent,...)` and `security_events(email,detail,user_agent,...)`; preserve them under restricted access.
 
 - UUID PKs and `auth.users` FKs exist on profiles, roles, sessions, marks, chapters, wasted time, awards, device events, referral codes and both referral-signup user columns. Unique/check rules include award `(user_id,achievement_id)`, referral code/referred user, resource normalized URL, saved `(user_id,item_key)`, partial open-suggestion link, resource/feedback/status/exam checks, contact/feedback lengths, achievement email state, referral self-reference, and study/marks integrity guards. Indexes cover those keys plus user/date, user/created-at, resource directory/suggestions, activity/security created-at and award dates.
 - RLS policy counts: awards 1, audit 1, chapters 5, contact 4, device 2, feedback 4, marks 5, profiles 5, referral_codes 0, referral_signups 1, suggestions 3, resources 4, saved 3, security 2, settings 3, sessions 5, roles 3, wasted 4. Device events: admin read/delete, no client insert. Security events: admin read plus limited failed-sign-in insert. Settings: admin read plus narrow public RPCs. Referral codes: RLS enabled, no policy. Keep legacy IP/location restricted; do not re-enable raw-IP collection.
@@ -28,48 +28,33 @@ Before implementation, export complete live column/default/nullability definitio
 
 ## Schema recreation order
 
-Do not replay every file: `supabase_migrations` records only the first eight timestamped migrations; Drizzle has 9 live history entries versus 11 journal entries. Consolidate a reviewed baseline from the live catalog and these `supabase/migrations` files, separating schema from data:
+Do not replay every file: `supabase_migrations` records only the first eight timestamped migrations; Drizzle has 9 live history entries versus 11 journal entries. Consolidate a reviewed baseline from the live catalog and these `supabase/migrations` files, separating schema from data. Use this exact version-prefix order (each prefix identifies one repository file):
 
 ```text
-20260807091406_1e187e65-76ca-4047-bf2a-e74127140f7a.sql
-20260807091440_42ca945f-68ba-4569-a16a-b1b01632aadb.sql
-20260808052447_4867c2bb-001a-4c21-84bb-3510315ff43c.sql
-20260808052519_7e9ca9cb-992a-413f-8091-b102e3ad412b.sql
-20260810142921_e48b2af9-4300-4e6c-a18a-4fa680ab1eb6.sql
-20260811095634_ae23fb54-e37d-41a6-82f9-7568634e7d03.sql
-20261003151735_95db39ae-9ca4-485b-ab6d-188ee1fd96cc.sql
-20261108120000_achievement_tracking_and_email.sql
-20261111110000_studyradar_1_0_integrity_guards.sql
-20261111130000_lock_down_api_role_privileges.sql
-20261120150000_public_auth_settings_rpc.sql
-20261120170000_restrict_site_settings_reads.sql
-20261211090000_restrict_client_event_writes.sql
-20261211091000_disable_achievement_email_delivery.sql
-20261211092000_add_atomic_resource_review.sql
-20261211093000_protect_profile_moderation.sql
-20261211094000_harden_public_site_settings_projection.sql
-20261211100000_reliable_achievement_awards.sql
+20260807091406 → 20260807091440 → 20260808052447 → 20260808052519
+→ 20260810142921 → 20260811095634 → 20261003151735
+→ 20261108120000 → 20261111110000 → 20261111130000
+→ 20261120150000 → 20261120170000 → 20261211090000
+→ 20261211091000 → 20261211092000 → 20261211093000
+→ 20261211094000 → 20261211100000
 ```
 
-Review in that order: replace early open event policies, remove obsolete public writes, exclude seed/backfill, correct unsafe client security-event grants, reconcile live/source policy differences, and use the pending named-constraint award correction. Exclude `20260808052746_407a148b-093e-4882-8b68-3662d81c3c88.sql` (demo seed), `20261110100000_security_ip_logging.sql` (raw IP), and `20261110120000_update_ol_al_exam_start_dates.sql`/`20261110123000_update_2028_exam_start_dates.sql` (data changes) unless separately approved. Do not replay `drizzle/migrations/*` alongside this sequence or copy `supabase/config.toml` unchanged.
+Review in that order: replace early open event policies, remove obsolete public writes, exclude seed/backfill, correct unsafe client security-event grants, reconcile live/source policy differences, and use `docs/pending-achievement-function-fix.sql` for the award conflict. Exclude `20260808052746_407a148b-093e-4882-8b68-3662d81c3c88.sql` (demo seed), `20261110100000_security_ip_logging.sql` (raw IP), and `20261110120000_update_ol_al_exam_start_dates.sql`/`20261110123000_update_2028_exam_start_dates.sql` (data changes) unless separately approved. Do not replay `drizzle/migrations/*` alongside this sequence or copy `supabase/config.toml` unchanged.
 
 ## Data/auth/storage transfer
 
-1. Create independent staging/production targets; confirm ownership, PostgreSQL compatibility, region and extensions.
-2. Export and externally preserve the Cloud archive. Do not recreate users through `auth.admin.createUser` or browser inserts when preserving IDs/password hashes.
-3. Restore required `auth.users`/`auth.identities` and public data without overwriting managed destination schemas. Preserve UUIDs, password hashes, metadata, confirmation state and provider links. Do not migrate sessions/refresh tokens; users sign in again. Reconfigure SMTP/email confirmation and Google separately.
-4. Load profiles/roles/referral codes, then dependent sessions, marks, chapters, wasted time, awards, device/security events, contact/feedback, saved items, suggestions/resources, referral signups, audit events and settings according to the actual FK graph. Preserve IDs, timestamps, history and avatar paths.
-5. Control triggers during import so history does not create new referrals, awards, audit events or emails; re-enable and test them. Never disable RLS permanently.
-6. Download storage separately; recreate private buckets/policies and upload with the same bucket names/object keys. Verify signed avatar URLs. Storage files are not in the export; object IDs/metadata may not be preserved by ordinary uploads.
-7. Preserve legacy sensitive activity fields under restricted access; any exclusion needs an explicit owner/privacy decision. Compare counts, UUID relationships, identities, profiles, roles, resource links and storage keys; regenerate `src/integrations/supabase/types.ts` after the schema is stable.
+1. Create independent staging/production targets; confirm ownership, PostgreSQL compatibility, region and extensions. Export and externally preserve the Cloud archive.
+2. Restore required `auth.users`/`auth.identities` and public data without overwriting managed destination schemas. Preserve UUIDs, password hashes, metadata, confirmation state and provider links; do not recreate users through browser inserts. Sessions/refresh tokens do not transfer. Reconfigure SMTP/email confirmation and Google separately.
+3. Load profiles/roles/referral codes, then dependent sessions, marks, chapters, wasted time, awards, device/security events, contact/feedback, saved items, suggestions/resources, referral signups, audit events and settings according to the FK graph. Preserve IDs, timestamps, history and avatar paths.
+4. Control triggers during import so history does not create new referrals, awards, audit events or emails; re-enable and test them. Never disable RLS permanently.
+5. Download storage separately; recreate private buckets/policies and upload with the same bucket names/object keys. Storage files are not in the export; ordinary uploads may not preserve object IDs/metadata. Verify signed avatar URLs, compare counts/relationships, and regenerate `src/integrations/supabase/types.ts` after the schema is stable.
 
 ## Lovable dependencies, Vercel and OAuth
 
 - `src/routes/auth.tsx` uses `lovable.auth.signInWithOAuth`; replace with native `supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin}})` in the migration branch. Remove `src/integrations/lovable`/`@lovable.dev/cloud-auth-js` only after native sign-in passes.
 - `src/integrations/supabase/client.ts` uses Lovable `brokeredPreviewStorage()`; replace with app-owned native session storage. Test `auth-attacher.ts`, `auth-middleware.ts`/`getClaims()`, `client.server.ts` and `restore.functions.ts`. The target service-role key is server-only.
-- `@lovable.dev/vite-tanstack-config` supplies Nitro. Official settings: Vercel `npm run build`, Node 22, no output-directory setting; deploy server output, not static-only. `nitro` is present. Prove this in a Vercel preview; do not change the Lovable build during preparation.
-- `src/lib/lovable-error-reporting.ts` uses Lovable-only browser hooks; replace with approved monitoring or remove only that forwarding. Public canonical links and `privacy.tsx` currently name the Lovable domain/Cloud; update after the production domain/provider is chosen. No `src/routes/api` routes were found.
-- Vercel root: repository root. Existing Vercel settings are not visible here; use a separate migration branch/preview. With only `bun.lock`, use Vercel's supported reproducible Bun install or deliberately create an npm lockfile in that branch.
+- `@lovable.dev/vite-tanstack-config` supplies Nitro. Vercel settings: `npm run build`, Node 22, no output-directory setting; deploy server output, not static-only. Prove this in a Vercel preview; do not change the Lovable build during preparation.
+- `src/lib/lovable-error-reporting.ts` uses Lovable-only browser hooks; replace with approved monitoring or remove only that forwarding. Public canonical links and `privacy.tsx` currently name the Lovable domain/Cloud; update after the production domain/provider is chosen. No `src/routes/api` routes were found. Vercel root is the repository root; existing Vercel settings are not visible here. With only `bun.lock`, use Vercel's supported reproducible Bun install or deliberately create an npm lockfile in that branch.
 
 Environment names for the independent target: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`; `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PROJECT_ID`; and server-only `SUPABASE_SERVICE_ROLE_KEY`. The two `PROJECT_ID` names are documented external-hosting settings but are not directly referenced by current source; confirm consumption. `SUPABASE_ACCESS_TOKEN` is optional CI/CLI only; `SUPABASE_ANON_KEY` is only for the disabled IP function. `SUPABASE_DB_URL`, `SUPABASE_JWKS`, `SUPABASE_PUBLISHABLE_KEYS`, `SUPABASE_SECRET_KEYS`, `LOVABLE_API_KEY` are not current Vercel app requirements from source.
 
