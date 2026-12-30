@@ -36,7 +36,14 @@ export function resourceUrlKey(input: string): string {
 }
 
 export function splitSubjects(value: string): string[] {
-  return [...new Set(value.split(",").map((item) => item.trim()).filter(Boolean))].slice(0, 12);
+  return [
+    ...new Set(
+      value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+  ].slice(0, 12);
 }
 
 export function examLabel(exam: string): string {

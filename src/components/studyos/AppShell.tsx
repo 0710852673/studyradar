@@ -20,7 +20,13 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { LogForm, QuickLogButton } from "./QuickLog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { useStudyOS } from "@/lib/studyos/store";
 import { Button } from "@/components/ui/button";
 import { NotificationBell } from "./Notifications";
@@ -107,9 +113,7 @@ export function AppShell({
           })}
         </nav>
 
-        <div className="px-2 pt-4 text-[11px] text-muted-foreground">
-          Synced to your account
-        </div>
+        <div className="px-2 pt-4 text-[11px] text-muted-foreground">Synced to your account</div>
       </aside>
 
       <div className="lg:pl-60">
@@ -132,8 +136,24 @@ export function AppShell({
         <main className="px-4 pb-28 pt-5 sm:px-6 lg:pb-10">
           {isAdminPreviewData ? (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 px-3 py-3 text-xs text-muted-foreground">
-              <div><p className="font-semibold text-primary">{adminPreviewTrack === "OL" ? "O/L" : "A/L"} sample preview is active</p><p className="mt-1">Changes are saved only in this browser and never enter member or platform data.</p></div>
-              <Button size="sm" variant="outline" onClick={async () => { await setAdminPreviewTrack(null); await navigate({ to: "/admin" }); }}>Exit preview</Button>
+              <div>
+                <p className="font-semibold text-primary">
+                  {adminPreviewTrack === "OL" ? "O/L" : "A/L"} sample preview is active
+                </p>
+                <p className="mt-1">
+                  Changes are saved only in this browser and never enter member or platform data.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={async () => {
+                  await setAdminPreviewTrack(null);
+                  await navigate({ to: "/admin" });
+                }}
+              >
+                Exit preview
+              </Button>
             </div>
           ) : null}
           {children}

@@ -20,9 +20,10 @@ const profile = (track) => ({
   track,
   examYear: 2027,
   examDate: "2027-11-01",
-  subjects: track === "OL"
-    ? ["Mathematics", "Science", "English", "History", "Sinhala"]
-    : ["Combined Mathematics", "Physics", "Chemistry"],
+  subjects:
+    track === "OL"
+      ? ["Mathematics", "Science", "English", "History", "Sinhala"]
+      : ["Combined Mathematics", "Physics", "Chemistry"],
   dailyGoalHours: 6,
   weeklyGoalHours: 42,
   onboarded: true,
@@ -51,11 +52,27 @@ describe("isolated admin preview datasets", () => {
 
   test("keeps preview writes local to the selected track", () => {
     const ol = loadAdminPersonalPreview("admin-account", profile("OL"));
-    const changed = { ...ol, sessions: [...ol.sessions, { id: "admin-preview:extra", date: "2026-11-10", subject: "Mathematics", minutes: 30, createdAt: Date.now() }] };
+    const changed = {
+      ...ol,
+      sessions: [
+        ...ol.sessions,
+        {
+          id: "admin-preview:extra",
+          date: "2026-11-10",
+          subject: "Mathematics",
+          minutes: 30,
+          createdAt: Date.now(),
+        },
+      ],
+    };
     saveAdminPersonalPreview("admin-account", "OL", changed);
 
-    expect(loadAdminPersonalPreview("admin-account", profile("OL")).sessions).toHaveLength(changed.sessions.length);
-    expect(loadAdminPersonalPreview("admin-account", profile("AL")).sessions).not.toHaveLength(changed.sessions.length);
+    expect(loadAdminPersonalPreview("admin-account", profile("OL")).sessions).toHaveLength(
+      changed.sessions.length,
+    );
+    expect(loadAdminPersonalPreview("admin-account", profile("AL")).sessions).not.toHaveLength(
+      changed.sessions.length,
+    );
     expect(isAdminPreviewId("admin-preview:extra")).toBe(true);
     expect(isAdminPreviewId("real-student-row")).toBe(false);
   });

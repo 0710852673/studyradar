@@ -39,8 +39,7 @@ function friendly(message: string) {
     return "Confirm your email first — check your inbox for the link.";
   if (m.includes("already registered") || m.includes("already been registered"))
     return "An account with this email already exists. Try signing in instead.";
-  if (m.includes("password should be"))
-    return "Your password must be at least 6 characters.";
+  if (m.includes("password should be")) return "Your password must be at least 6 characters.";
   if (m.includes("rate limit") || m.includes("too many"))
     return "Too many attempts. Wait a minute and try again.";
   return message;
@@ -76,9 +75,13 @@ function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [agree, setAgree] = useState(false);
-  const [authSettings, setAuthSettings] = useState<{ signupsEnabled: boolean; googleLoginEnabled: boolean } | null>(null);
+  const [authSettings, setAuthSettings] = useState<{
+    signupsEnabled: boolean;
+    googleLoginEnabled: boolean;
+  } | null>(null);
   const [settingsError, setSettingsError] = useState<string | null>(null);
-  const referralCode = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("ref");
+  const referralCode =
+    typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("ref");
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("mode") === "signup") setMode("up");
@@ -88,12 +91,16 @@ function AuthPage() {
     let active = true;
     const loadAuthSettings = async () => {
       try {
-        const { data: rows, error: settingsLoadError } = await supabase.rpc("get_public_auth_settings");
+        const { data: rows, error: settingsLoadError } = await supabase.rpc(
+          "get_public_auth_settings",
+        );
         const data = Array.isArray(rows) ? rows[0] : rows;
         if (!active) return;
         if (settingsLoadError || !data) {
           setAuthSettings({ signupsEnabled: false, googleLoginEnabled: false });
-          setSettingsError("Account settings could not be loaded. Registration and Google sign-in are temporarily disabled; password sign-in remains available.");
+          setSettingsError(
+            "Account settings could not be loaded. Registration and Google sign-in are temporarily disabled; password sign-in remains available.",
+          );
           return;
         }
         setAuthSettings({
@@ -103,11 +110,15 @@ function AuthPage() {
       } catch {
         if (!active) return;
         setAuthSettings({ signupsEnabled: false, googleLoginEnabled: false });
-        setSettingsError("Account settings could not be loaded. Registration and Google sign-in are temporarily disabled; password sign-in remains available.");
+        setSettingsError(
+          "Account settings could not be loaded. Registration and Google sign-in are temporarily disabled; password sign-in remains available.",
+        );
       }
     };
     void loadAuthSettings();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -152,15 +163,20 @@ function AuthPage() {
         password,
         options: {
           emailRedirectTo: window.location.origin,
-          data: { name: name.trim() || email.split("@")[0], referred_by: referralCode ?? undefined },
+          data: {
+            name: name.trim() || email.split("@")[0],
+            referred_by: referralCode ?? undefined,
+          },
         },
       });
-      if (err) { fail(err.message); void logSecurityIpEvent("sign_up_failed"); }
-      else {
+      if (err) {
+        fail(err.message);
+        void logSecurityIpEvent("sign_up_failed");
+      } else {
         void logSecurityIpEvent("sign_up_success");
         if (!data.session) {
-        setSent(true);
-        toast.success("Account created — confirm your email to continue.");
+          setSent(true);
+          toast.success("Account created — confirm your email to continue.");
         } else {
           void navigate({ to: "/dashboard", replace: true });
         }
@@ -265,13 +281,22 @@ function AuthPage() {
           </div>
 
           {settingsError ? (
-            <p role="status" className="mb-4 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">{settingsError}</p>
+            <p
+              role="status"
+              className="mb-4 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-xs text-muted-foreground"
+            >
+              {settingsError}
+            </p>
           ) : authSettings && !authSettings.signupsEnabled && mode !== "forgot" ? (
-            <p className="mb-4 rounded-lg border border-border bg-elevated px-3 py-2 text-xs text-muted-foreground">Registration is currently closed. You can still sign in to an existing account.</p>
+            <p className="mb-4 rounded-lg border border-border bg-elevated px-3 py-2 text-xs text-muted-foreground">
+              Registration is currently closed. You can still sign in to an existing account.
+            </p>
           ) : null}
 
           {authSettings === null ? (
-            <p role="status" className="py-6 text-center text-sm text-muted-foreground">Checking account options…</p>
+            <p role="status" className="py-6 text-center text-sm text-muted-foreground">
+              Checking account options…
+            </p>
           ) : mode !== "forgot" ? (
             <>
               {googleAuthAvailable(mode, authSettings) ? (
@@ -293,25 +318,27 @@ function AuthPage() {
               </div>
 
               <div className="mb-5 flex rounded-xl bg-elevated p-1">
-                {(["in", ...(authSettings.signupsEnabled ? (["up"] as const) : [])] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => {
-                      setMode(m);
-                      setError(null);
-                      setSent(false);
-                    }}
-                    className={cn(
-                      "flex-1 rounded-lg px-3 py-2 text-sm transition-colors",
-                      mode === m
-                        ? "bg-brand-soft font-medium text-primary"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {m === "in" ? "Sign in" : "Create account"}
-                  </button>
-                ))}
+                {(["in", ...(authSettings.signupsEnabled ? (["up"] as const) : [])] as const).map(
+                  (m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => {
+                        setMode(m);
+                        setError(null);
+                        setSent(false);
+                      }}
+                      className={cn(
+                        "flex-1 rounded-lg px-3 py-2 text-sm transition-colors",
+                        mode === m
+                          ? "bg-brand-soft font-medium text-primary"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {m === "in" ? "Sign in" : "Create account"}
+                    </button>
+                  ),
+                )}
               </div>
             </>
           ) : null}
@@ -372,8 +399,23 @@ function AuthPage() {
 
               {mode === "up" ? (
                 <label className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-primary" />
-                  <span>I accept the <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy Policy</Link>.</span>
+                  <input
+                    type="checkbox"
+                    checked={agree}
+                    onChange={(e) => setAgree(e.target.checked)}
+                    className="mt-1 accent-primary"
+                  />
+                  <span>
+                    I accept the{" "}
+                    <Link to="/terms" className="underline">
+                      Terms
+                    </Link>{" "}
+                    and{" "}
+                    <Link to="/privacy" className="underline">
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
                 </label>
               ) : null}
 
@@ -386,7 +428,14 @@ function AuthPage() {
                 </p>
               ) : null}
 
-              <Button type="submit" size="lg" className="w-full" disabled={busy || authSettings === null || (mode === "up" && !authSettings.signupsEnabled)}>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                disabled={
+                  busy || authSettings === null || (mode === "up" && !authSettings.signupsEnabled)
+                }
+              >
                 {busy
                   ? "Please wait…"
                   : mode === "in"
@@ -425,7 +474,6 @@ function AuthPage() {
             </Link>
             . Google sign-in shares only your name, email and profile picture.
           </p>
-
         </div>
       </div>
     </main>

@@ -17,7 +17,10 @@ export const Route = createFileRoute("/community")({
           "Moderated subject rooms where Sri Lankan O/L and A/L students ask questions and share what worked.",
       },
       { property: "og:title", content: "Subject communities — Study Radar" },
-      { property: "og:description", content: "Ask, answer and revise together — safely moderated." },
+      {
+        property: "og:description",
+        content: "Ask, answer and revise together — safely moderated.",
+      },
     ],
   }),
   component: CommunityPage,
@@ -34,13 +37,29 @@ const ROOMS = [
 
 const SEED: Record<string, { who: string; text: string; ago: string }[]> = {
   "Combined Maths": [
-    { who: "Nimesha", text: "Anyone got a clean method for 2019 paper II q6? Stuck on the integration.", ago: "12m" },
-    { who: "Ravindu", text: "Split it by parts twice, the second term cancels. I'll post my working.", ago: "9m" },
-    { who: "Senior · Kavindu", text: "Careful with limits after substitution — that's where most people lose marks.", ago: "4m" },
+    {
+      who: "Nimesha",
+      text: "Anyone got a clean method for 2019 paper II q6? Stuck on the integration.",
+      ago: "12m",
+    },
+    {
+      who: "Ravindu",
+      text: "Split it by parts twice, the second term cancels. I'll post my working.",
+      ago: "9m",
+    },
+    {
+      who: "Senior · Kavindu",
+      text: "Careful with limits after substitution — that's where most people lose marks.",
+      ago: "4m",
+    },
   ],
   Physics: [
     { who: "Ishara", text: "How much of unit 7 usually comes in paper I?", ago: "26m" },
-    { who: "Senior · Dilanka", text: "Two to three MCQs most years. Don't skip it, but don't over-revise it either.", ago: "20m" },
+    {
+      who: "Senior · Dilanka",
+      text: "Two to three MCQs most years. Don't skip it, but don't over-revise it either.",
+      ago: "20m",
+    },
   ],
 };
 
@@ -69,7 +88,12 @@ function CommunityPage() {
           icon={Users}
           accent
         />
-        <StatCard label="Moderation" value="On" hint="Reported messages reviewed by a human" icon={ShieldCheck} />
+        <StatCard
+          label="Moderation"
+          value="On"
+          hint="Reported messages reviewed by a human"
+          icon={ShieldCheck}
+        />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[18rem_1fr]">

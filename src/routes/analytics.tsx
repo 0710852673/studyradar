@@ -167,7 +167,9 @@ function AnalyticsPage() {
           <div className="space-y-3 text-sm">
             <div className="rounded-xl bg-elevated p-3">
               <p className="text-xs text-muted-foreground">Most studied</p>
-              <p className="font-medium">{most ? `${most.subject} · ${fmtHours(most.total)}` : "—"}</p>
+              <p className="font-medium">
+                {most ? `${most.subject} · ${fmtHours(most.total)}` : "—"}
+              </p>
             </div>
             <div className="rounded-xl bg-elevated p-3">
               <p className="text-xs text-muted-foreground">Least studied</p>

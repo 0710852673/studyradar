@@ -128,7 +128,10 @@ function SyllabusPage() {
                   {CHAPTER_LABEL[c.status]}
                 </span>
                 <button
-                  onClick={() => { if (window.confirm(`Delete the syllabus entry ${c.title}?`)) void removeChapter(c.id); }}
+                  onClick={() => {
+                    if (window.confirm(`Delete the syllabus entry ${c.title}?`))
+                      void removeChapter(c.id);
+                  }}
                   className="text-muted-foreground transition-colors hover:text-destructive"
                   aria-label={`Delete ${c.title}`}
                 >
@@ -140,8 +143,7 @@ function SyllabusPage() {
         </div>
 
         <p className="mt-4 text-xs text-muted-foreground">
-          Tap a chapter to cycle it:{" "}
-          {CHAPTER_STATUSES.map((s) => CHAPTER_LABEL[s]).join(" → ")}.
+          Tap a chapter to cycle it: {CHAPTER_STATUSES.map((s) => CHAPTER_LABEL[s]).join(" → ")}.
         </p>
       </Panel>
     </AppShell>

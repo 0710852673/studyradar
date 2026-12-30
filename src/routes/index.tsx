@@ -107,7 +107,15 @@ function Reveal({
 }
 
 /** Counts up to `to` when scrolled into view. */
-function Counter({ to, suffix = "", decimals = 0 }: { to: number; suffix?: string; decimals?: number }) {
+function Counter({
+  to,
+  suffix = "",
+  decimals = 0,
+}: {
+  to: number;
+  suffix?: string;
+  decimals?: number;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const [v, setV] = useState(0);
   const reduced = usePrefersReducedMotion();
@@ -193,9 +201,21 @@ const FEATURES = [
 ];
 
 const STEPS = [
-  { n: "01", t: "Create your account", d: "Sign up with Google or email, then complete your student profile." },
-  { n: "02", t: "Choose your exam path", d: "Set up your O/L subjects or A/L stream and subjects." },
-  { n: "03", t: "Track your preparation", d: "Log study and wasted time separately, then follow your progress." },
+  {
+    n: "01",
+    t: "Create your account",
+    d: "Sign up with Google or email, then complete your student profile.",
+  },
+  {
+    n: "02",
+    t: "Choose your exam path",
+    d: "Set up your O/L subjects or A/L stream and subjects.",
+  },
+  {
+    n: "03",
+    t: "Track your preparation",
+    d: "Log study and wasted time separately, then follow your progress.",
+  },
 ];
 
 const SUBJECT_PREVIEW = [
@@ -331,8 +351,12 @@ function Landing() {
                     size="lg"
                     className="group w-full shadow-lg shadow-primary/15 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/20 sm:w-auto"
                   >
-                    <Link to={session ? "/dashboard" : "/auth"} search={session ? {} : { mode: "signup" }}>
-                      <span>{session ? "Open your dashboard" : "Get Started"}</span><ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <Link
+                      to={session ? "/dashboard" : "/auth"}
+                      search={session ? {} : { mode: "signup" }}
+                    >
+                      <span>{session ? "Open your dashboard" : "Get Started"}</span>
+                      <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </Link>
                   </Button>
                   <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto">
@@ -355,7 +379,10 @@ function Landing() {
               </Reveal>
             </div>
 
-            <Reveal delay={200} className="relative motion-safe:animate-[float_7s_ease-in-out_infinite]">
+            <Reveal
+              delay={200}
+              className="relative motion-safe:animate-[float_7s_ease-in-out_infinite]"
+            >
               <div className="pointer-events-none absolute -inset-5 -z-10 rounded-[2.5rem] bg-primary/[0.08] blur-2xl" />
               <DashboardPreview />
             </Reveal>
@@ -371,8 +398,15 @@ function Landing() {
               { icon: ShieldCheck, title: "Private by design", detail: "Your account, your data" },
             ].map((item) => (
               <div key={item.title} className="flex min-w-0 items-center gap-3 px-1 py-2 sm:px-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-primary"><item.icon className="h-4 w-4" /></span>
-                <span className="min-w-0"><span className="block text-xs font-semibold sm:text-sm">{item.title}</span><span className="mt-0.5 block text-[10px] text-muted-foreground sm:text-xs">{item.detail}</span></span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-primary">
+                  <item.icon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold sm:text-sm">{item.title}</span>
+                  <span className="mt-0.5 block text-[10px] text-muted-foreground sm:text-xs">
+                    {item.detail}
+                  </span>
+                </span>
               </div>
             ))}
           </div>
@@ -632,23 +666,42 @@ function Landing() {
               <p className="mt-3 max-w-sm text-sm text-muted-foreground">
                 A few things students usually want to know before setting up their workspace.
               </p>
-              <Link to="/help" className="mt-5 inline-flex items-center text-sm text-primary hover:underline">
+              <Link
+                to="/help"
+                className="mt-5 inline-flex items-center text-sm text-primary hover:underline"
+              >
                 Visit the Help Centre <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Reveal>
             <div className="space-y-3">
               {[
-                { q: "Is Study Radar for O/L or A/L?", a: "Both. During setup, choose your exam path and configure the subjects that apply to you." },
-                { q: "Are study time and wasted time combined?", a: "No. They are recorded separately, so adding time to one does not change the other." },
-                { q: "Can I use it on my phone?", a: "Yes. The public site and student workspace are designed to adapt to mobile, tablet and desktop screens." },
-                { q: "Can I change my subjects or correct a log?", a: "You can manage your own study records and profile settings from your account. Check the Help Centre for guidance." },
+                {
+                  q: "Is Study Radar for O/L or A/L?",
+                  a: "Both. During setup, choose your exam path and configure the subjects that apply to you.",
+                },
+                {
+                  q: "Are study time and wasted time combined?",
+                  a: "No. They are recorded separately, so adding time to one does not change the other.",
+                },
+                {
+                  q: "Can I use it on my phone?",
+                  a: "Yes. The public site and student workspace are designed to adapt to mobile, tablet and desktop screens.",
+                },
+                {
+                  q: "Can I change my subjects or correct a log?",
+                  a: "You can manage your own study records and profile settings from your account. Check the Help Centre for guidance.",
+                },
               ].map((item) => (
                 <details key={item.q} className="panel group p-4 open:border-primary/40 sm:p-5">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium">
                     {item.q}
-                    <span className="text-lg leading-none text-primary transition-transform group-open:rotate-45">+</span>
+                    <span className="text-lg leading-none text-primary transition-transform group-open:rotate-45">
+                      +
+                    </span>
                   </summary>
-                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                    {item.a}
+                  </p>
                 </details>
               ))}
             </div>
@@ -669,8 +722,15 @@ function Landing() {
               <p className="relative max-w-md text-sm text-muted-foreground sm:text-base">
                 Your next exam starts today. Log your first session in under a minute.
               </p>
-              <Button asChild size="lg" className="relative transition-transform hover:scale-[1.03]">
-                <Link to={session ? "/dashboard" : "/auth"} search={session ? {} : { mode: "signup" }}>
+              <Button
+                asChild
+                size="lg"
+                className="relative transition-transform hover:scale-[1.03]"
+              >
+                <Link
+                  to={session ? "/dashboard" : "/auth"}
+                  search={session ? {} : { mode: "signup" }}
+                >
                   {session ? "Open dashboard" : "Get Started"}
                 </Link>
               </Button>

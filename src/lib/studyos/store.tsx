@@ -9,7 +9,11 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { toast } from "sonner";
-import { validateMarkEntry, validateStudyEntry, validateWasteEntry } from "@/lib/studyos/validation";
+import {
+  validateMarkEntry,
+  validateStudyEntry,
+  validateWasteEntry,
+} from "@/lib/studyos/validation";
 import { supabase } from "@/integrations/supabase/client";
 import { logSecurityIpEvent, syncConsent } from "./security";
 import { recordActivity } from "./telemetry";
@@ -70,11 +74,15 @@ export function rowToProfile(r: ProfileRow): Profile {
     // Keep the published exam schedule authoritative for these cohorts.
     // Older profile rows may still contain stale dates from before the schedule update.
     examDate:
-      (track === "OL" && r.exam_year === 2026) ? "2026-12-08" :
-      (track === "AL" && r.exam_year === 2027) ? "2027-08-03" :
-      (track === "OL" && r.exam_year === 2028) ? "2028-12-01" :
-      (track === "AL" && r.exam_year === 2028) ? "2028-08-01" :
-      (r.exam_date ?? defaultExamDate(track, r.exam_year)),
+      track === "OL" && r.exam_year === 2026
+        ? "2026-12-08"
+        : track === "AL" && r.exam_year === 2027
+          ? "2027-08-03"
+          : track === "OL" && r.exam_year === 2028
+            ? "2028-12-01"
+            : track === "AL" && r.exam_year === 2028
+              ? "2028-08-01"
+              : (r.exam_date ?? defaultExamDate(track, r.exam_year)),
     stream: r.stream ?? undefined,
     subjects: r.subjects ?? [],
     dailyGoalHours: Number(r.daily_target_hours),
@@ -182,20 +190,47 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
     void refreshSettings();
   }, [refreshSettings]);
 
-
   const load = useCallback(async (uid: string) => {
     setLoadError(null);
     const [p, roles, sessions, marks, chapters, wasted] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", uid),
-      fetchAllPages((from, to) => supabase.from("study_sessions").select("*").eq("user_id", uid)
-        .order("date", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => supabase.from("marks").select("*").eq("user_id", uid)
-        .order("date", { ascending: true }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => supabase.from("chapters").select("*").eq("user_id", uid)
-        .order("position", { ascending: true }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => (supabase as any).from("wasted_time").select("*").eq("user_id", uid)
-        .order("date", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("study_sessions")
+          .select("*")
+          .eq("user_id", uid)
+          .order("date", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("marks")
+          .select("*")
+          .eq("user_id", uid)
+          .order("date", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("chapters")
+          .select("*")
+          .eq("user_id", uid)
+          .order("position", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        (supabase as any)
+          .from("wasted_time")
+          .select("*")
+          .eq("user_id", uid)
+          .order("date", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
     ]);
 
     const failures = [
@@ -226,10 +261,9 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
           ? null
           : sessionStorage.getItem("sr_pending_referral");
       if (pendingReferral) {
-        const { error: referralError } = await (supabase as any).rpc(
-          "record_my_referral",
-          { p_code: pendingReferral },
-        );
+        const { error: referralError } = await (supabase as any).rpc("record_my_referral", {
+          p_code: pendingReferral,
+        });
         if (!referralError) sessionStorage.removeItem("sr_pending_referral");
       }
     } catch {
@@ -237,7 +271,10 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
     }
 
     // Consent captured before an OAuth redirect lands on the profile row here.
-    void syncConsent(uid, Boolean((p.data as { terms_accepted_at?: string } | null)?.terms_accepted_at));
+    void syncConsent(
+      uid,
+      Boolean((p.data as { terms_accepted_at?: string } | null)?.terms_accepted_at),
+    );
 
     // Avatars live in a private bucket, so stored paths need a signed URL.
     const raw = prof?.avatarUrl;
@@ -284,10 +321,12 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
         status: c.status as ChapterStatus,
       })),
     };
-    const requestedPreview = admin && typeof sessionStorage !== "undefined"
-      ? sessionStorage.getItem("sr_admin_preview_track")
-      : null;
-    const previewTrack = requestedPreview === "OL" || requestedPreview === "AL" ? requestedPreview : null;
+    const requestedPreview =
+      admin && typeof sessionStorage !== "undefined"
+        ? sessionStorage.getItem("sr_admin_preview_track")
+        : null;
+    const previewTrack =
+      requestedPreview === "OL" || requestedPreview === "AL" ? requestedPreview : null;
     setAdminPreviewTrackState(previewTrack);
     if (admin && prof && previewTrack) {
       const previewProfile: Profile = {
@@ -306,9 +345,19 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
         bio: "Illustrative browser-only preview profile.",
         track: previewTrack,
         stream: previewTrack === "AL" ? "Physical Science" : undefined,
-        subjects: previewTrack === "OL"
-          ? ["Mathematics", "Science", "English", "Sinhala", "History", "Buddhism", "ICT", "Commerce"]
-          : ["Combined Mathematics", "Physics", "Chemistry"],
+        subjects:
+          previewTrack === "OL"
+            ? [
+                "Mathematics",
+                "Science",
+                "English",
+                "Sinhala",
+                "History",
+                "Buddhism",
+                "ICT",
+                "Commerce",
+              ]
+            : ["Combined Mathematics", "Physics", "Chemistry"],
         dailyGoalHours: 6,
         weeklyGoalHours: 42,
         examYear: previewTrack === "OL" ? 2027 : 2027,
@@ -398,7 +447,7 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
       refreshSettings,
       updateProfile: async (p) => {
         if (isAdminPreviewData) {
-          setProfile((current) => current ? { ...current, ...p } : current);
+          setProfile((current) => (current ? { ...current, ...p } : current));
           return;
         }
         if (throttled()) return;
@@ -459,7 +508,13 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
           return false;
         }
         if (isAdminPreviewData && adminPreviewTrack) {
-          const next = { ...data, sessions: [...data.sessions, { ...s, id: `admin-preview:session:${Date.now()}`, createdAt: Date.now() }] };
+          const next = {
+            ...data,
+            sessions: [
+              ...data.sessions,
+              { ...s, id: `admin-preview:session:${Date.now()}`, createdAt: Date.now() },
+            ],
+          };
           setData(next);
           saveAdminPersonalPreview(userId, adminPreviewTrack, next);
           return true;
@@ -502,7 +557,12 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
         }
         const { data: updated, error } = await supabase
           .from("study_sessions")
-          .update({ date: s.date, subject: s.subject.trim(), minutes: s.minutes, note: s.note?.trim() || null })
+          .update({
+            date: s.date,
+            subject: s.subject.trim(),
+            minutes: s.minutes,
+            note: s.note?.trim() || null,
+          })
           .eq("id", id)
           .eq("user_id", userId)
           .select("id")
@@ -524,8 +584,13 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
           saveAdminPersonalPreview(userId, adminPreviewTrack, next);
           return;
         }
-        const { data: deleted, error } = await supabase.from("study_sessions")
-          .delete().eq("id", id).eq("user_id", userId).select("id").maybeSingle();
+        const { data: deleted, error } = await supabase
+          .from("study_sessions")
+          .delete()
+          .eq("id", id)
+          .eq("user_id", userId)
+          .select("id")
+          .maybeSingle();
         if (!check(error, "delete that session")) return;
         if (!deleted) {
           toast.error("That study entry was not found for your account.");
@@ -541,7 +606,10 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
           return false;
         }
         if (isAdminPreviewData && adminPreviewTrack) {
-          const next = { ...data, wasted: [...data.wasted, { ...w, id: `admin-preview:waste:${Date.now()}` }] };
+          const next = {
+            ...data,
+            wasted: [...data.wasted, { ...w, id: `admin-preview:waste:${Date.now()}` }],
+          };
           setData(next);
           saveAdminPersonalPreview(userId, adminPreviewTrack, next);
           return true;
@@ -605,8 +673,13 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
           saveAdminPersonalPreview(userId, adminPreviewTrack, next);
           return;
         }
-        const { data: deleted, error } = await (supabase as any).from("wasted_time")
-          .delete().eq("id", id).eq("user_id", userId).select("id").maybeSingle();
+        const { data: deleted, error } = await (supabase as any)
+          .from("wasted_time")
+          .delete()
+          .eq("id", id)
+          .eq("user_id", userId)
+          .select("id")
+          .maybeSingle();
         if (!check(error, "delete that entry")) return;
         if (!deleted) {
           toast.error("That wasted-time entry was not found for your account.");
@@ -622,7 +695,10 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
           return false;
         }
         if (isAdminPreviewData && adminPreviewTrack) {
-          const next = { ...data, marks: [...data.marks, { ...m, id: `admin-preview:mark:${Date.now()}` }] };
+          const next = {
+            ...data,
+            marks: [...data.marks, { ...m, id: `admin-preview:mark:${Date.now()}` }],
+          };
           setData(next);
           saveAdminPersonalPreview(userId, adminPreviewTrack, next);
           return true;
@@ -666,7 +742,13 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
         }
         const { data: updated, error } = await supabase
           .from("marks")
-          .update({ subject: m.subject.trim(), exam_name: m.examName.trim(), marks: m.marks, total: m.total, date: m.date })
+          .update({
+            subject: m.subject.trim(),
+            exam_name: m.examName.trim(),
+            marks: m.marks,
+            total: m.total,
+            date: m.date,
+          })
           .eq("id", id)
           .eq("user_id", userId)
           .select("id")
@@ -688,8 +770,13 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
           saveAdminPersonalPreview(userId, adminPreviewTrack, next);
           return;
         }
-        const { data: deleted, error } = await supabase.from("marks")
-          .delete().eq("id", id).eq("user_id", userId).select("id").maybeSingle();
+        const { data: deleted, error } = await supabase
+          .from("marks")
+          .delete()
+          .eq("id", id)
+          .eq("user_id", userId)
+          .select("id")
+          .maybeSingle();
         if (!check(error, "delete that result")) return;
         if (!deleted) {
           toast.error("That result was not found for your account.");
@@ -701,7 +788,18 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
         if (throttled()) return;
         if (!userId) return;
         if (isAdminPreviewData && adminPreviewTrack) {
-          const next = { ...data, chapters: [...data.chapters, { id: `admin-preview:chapter:${Date.now()}`, subject, title, status: "todo" as ChapterStatus }] };
+          const next = {
+            ...data,
+            chapters: [
+              ...data.chapters,
+              {
+                id: `admin-preview:chapter:${Date.now()}`,
+                subject,
+                title,
+                status: "todo" as ChapterStatus,
+              },
+            ],
+          };
           setData(next);
           saveAdminPersonalPreview(userId, adminPreviewTrack, next);
           return;
@@ -716,12 +814,19 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
         if (throttled()) return;
         if (!userId) return;
         if (isAdminPreviewData && adminPreviewTrack) {
-          const next = { ...data, chapters: data.chapters.map((row) => row.id === id ? { ...row, status } : row) };
+          const next = {
+            ...data,
+            chapters: data.chapters.map((row) => (row.id === id ? { ...row, status } : row)),
+          };
           setData(next);
           saveAdminPersonalPreview(userId, adminPreviewTrack, next);
           return;
         }
-        const { error } = await supabase.from("chapters").update({ status }).eq("id", id).eq("user_id", userId);
+        const { error } = await supabase
+          .from("chapters")
+          .update({ status })
+          .eq("id", id)
+          .eq("user_id", userId);
         if (!check(error, "update that chapter")) return;
         await load(userId);
       },
@@ -734,7 +839,11 @@ export function StudyOSProvider({ children }: { children: ReactNode }) {
           saveAdminPersonalPreview(userId, adminPreviewTrack, next);
           return;
         }
-        const { error } = await supabase.from("chapters").delete().eq("id", id).eq("user_id", userId);
+        const { error } = await supabase
+          .from("chapters")
+          .delete()
+          .eq("id", id)
+          .eq("user_id", userId);
         if (!check(error, "delete that chapter")) return;
         await load(userId);
       },

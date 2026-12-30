@@ -130,7 +130,8 @@ function Dashboard() {
   const inviteFriends = async () => {
     if (!referralCode) {
       toast.error("Invite link unavailable", {
-        description: referralError ?? "Your personal invite link is still loading. Try again in a moment.",
+        description:
+          referralError ?? "Your personal invite link is still loading. Try again in a moment.",
       });
       return;
     }
@@ -170,8 +171,12 @@ function Dashboard() {
   const s = streaks(sessions);
   const todayKey = toKey(new Date());
   const weekStart = toKey(startOfWeek(new Date(), { weekStartsOn: 1 }));
-  const wasteToday = data.wasted.filter((w) => w.date === todayKey).reduce((a, w) => a + w.minutes, 0);
-  const wasteWeek = data.wasted.filter((w) => w.date >= weekStart).reduce((a, w) => a + w.minutes, 0);
+  const wasteToday = data.wasted
+    .filter((w) => w.date === todayKey)
+    .reduce((a, w) => a + w.minutes, 0);
+  const wasteWeek = data.wasted
+    .filter((w) => w.date >= weekStart)
+    .reduce((a, w) => a + w.minutes, 0);
   const score = studyScore(sessions, profile);
   const daysLeft = Math.max(0, daysUntilExamDate(profile.examDate));
   const goalPct = Math.min(100, Math.round((today / (profile.dailyGoalHours * 60)) * 100));
@@ -204,15 +209,21 @@ function Dashboard() {
             Ready to make a little progress today?
           </p>
         </div>
-        {!isAdminPreviewData ? <div className="flex items-center gap-3">
-          <p className="text-xs text-muted-foreground">
-            {referralCount} {referralCount === 1 ? "friend" : "friends"} joined
-          </p>
-          <Button size="sm" onClick={() => void inviteFriends()} disabled={referralLoading}>
-            <Share2 className="mr-1.5 h-3.5 w-3.5" />
-            {referralLoading ? "Loading invite…" : "Invite friends"}
-          </Button>
-        </div> : <span className="rounded-full border border-primary/20 bg-primary/5 px-3 py-2 text-[10px] font-medium text-primary">Sample student preview</span>}
+        {!isAdminPreviewData ? (
+          <div className="flex items-center gap-3">
+            <p className="text-xs text-muted-foreground">
+              {referralCount} {referralCount === 1 ? "friend" : "friends"} joined
+            </p>
+            <Button size="sm" onClick={() => void inviteFriends()} disabled={referralLoading}>
+              <Share2 className="mr-1.5 h-3.5 w-3.5" />
+              {referralLoading ? "Loading invite…" : "Invite friends"}
+            </Button>
+          </div>
+        ) : (
+          <span className="rounded-full border border-primary/20 bg-primary/5 px-3 py-2 text-[10px] font-medium text-primary">
+            Sample student preview
+          </span>
+        )}
       </section>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -385,8 +396,8 @@ function Dashboard() {
         </Panel>
         <Panel title="Forecast">
           <p className="text-sm text-muted-foreground">
-            At your current pace of <span className="text-foreground">{f.avgPerDay}h/day</span>,
-            you will complete approximately{" "}
+            At your current pace of <span className="text-foreground">{f.avgPerDay}h/day</span>, you
+            will complete approximately{" "}
             <span className="text-foreground">{f.projected} study hours</span> before your exam.
           </p>
           <div className="mt-4 grid grid-cols-2 gap-3 text-sm">

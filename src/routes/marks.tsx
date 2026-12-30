@@ -90,9 +90,7 @@ function MarksPage() {
     }
     setSaving(true);
     try {
-      const saved = editingId
-        ? await updateMark(editingId, entry)
-        : await addMark(entry);
+      const saved = editingId ? await updateMark(editingId, entry) : await addMark(entry);
       if (!saved) return;
       setForm({ examName: "", date: toKey(new Date()), marks: "", total: "100" });
       setEditingId(null);
@@ -229,7 +227,14 @@ function MarksPage() {
                       <button
                         type="button"
                         aria-label={`Delete ${m.examName} result`}
-                        onClick={() => { if (window.confirm(`Delete the ${m.examName} result for ${m.subject}? This cannot be undone.`)) void removeMark(m.id); }}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              `Delete the ${m.examName} result for ${m.subject}? This cannot be undone.`,
+                            )
+                          )
+                            void removeMark(m.id);
+                        }}
                         className="text-muted-foreground transition-colors hover:text-destructive"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -242,10 +247,18 @@ function MarksPage() {
         )}
       </Panel>
 
-      <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) setEditingId(null); }}>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) setEditingId(null);
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{editingId ? "Edit exam result" : "Add exam result"} — {active}</DialogTitle>
+            <DialogTitle>
+              {editingId ? "Edit exam result" : "Add exam result"} — {active}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <Input

@@ -1,7 +1,8 @@
 import type { Profile, StudyOSData, StudySession } from "./types";
 
 const KEY_PREFIX = "study-radar:admin-personal-preview:v2:";
-const dateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const dateKey = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 const fallbackSubjects = (track: Profile["track"]) =>
   track === "OL"
@@ -38,8 +39,18 @@ function makePreviewData(profile: Profile): StudyOSData {
         date,
         subject,
         minutes,
-        note: ["Past paper practice", "Reviewed class notes", "Worked through examples", "Revision and recall"][Math.floor(random() * 4)],
-        createdAt: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 17 + Math.floor(random() * 5)).getTime(),
+        note: [
+          "Past paper practice",
+          "Reviewed class notes",
+          "Worked through examples",
+          "Revision and recall",
+        ][Math.floor(random() * 4)],
+        createdAt: new Date(
+          day.getFullYear(),
+          day.getMonth(),
+          day.getDate(),
+          17 + Math.floor(random() * 5),
+        ).getTime(),
       });
     }
   }
@@ -85,7 +96,11 @@ function makePreviewData(profile: Profile): StudyOSData {
       id: `admin-preview:chapter:${subjectIndex}:${index}`,
       subject,
       title: `Unit ${String(index + 1).padStart(2, "0")} · ${["Core concepts", "Structured questions", "Applications", "Past-paper practice", "Revision notes", "Mixed exercises"][index]}`,
-      status: (index < 2 ? "done" : index === 2 || (subjectIndex + index) % 4 === 0 ? "doing" : "todo") as "done" | "doing" | "todo",
+      status: (index < 2
+        ? "done"
+        : index === 2 || (subjectIndex + index) % 4 === 0
+          ? "doing"
+          : "todo") as "done" | "doing" | "todo",
     })),
   );
 

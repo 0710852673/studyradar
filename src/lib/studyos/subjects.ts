@@ -1,13 +1,7 @@
 export const AL_STREAMS: Record<string, string[]> = {
   "Physical Science": ["Combined Maths", "Physics", "Chemistry", "ICT"],
   "Biological Science": ["Biology", "Physics", "Chemistry", "Agriculture"],
-  Commerce: [
-    "Business Studies",
-    "Accounting",
-    "Economics",
-    "Business Statistics",
-    "ICT",
-  ],
+  Commerce: ["Business Studies", "Accounting", "Economics", "Business Statistics", "ICT"],
   Arts: [
     "Political Science",
     "Geography",
@@ -18,12 +12,7 @@ export const AL_STREAMS: Record<string, string[]> = {
     "Economics",
     "ICT",
   ],
-  Technology: [
-    "Engineering Technology",
-    "Bio Systems Technology",
-    "Science for Technology",
-    "ICT",
-  ],
+  Technology: ["Engineering Technology", "Bio Systems Technology", "Science for Technology", "ICT"],
 };
 
 export const OL_COMPULSORY = [
@@ -76,7 +65,6 @@ export function defaultExamDate(track: "AL" | "OL", year: number): string {
   return track === "AL" ? `${year}-08-03` : `${year}-12-08`;
 }
 
-
 /**
  * Calendar-day difference for exam dates, always using Sri Lanka's calendar.
  * Exam dates are date-only values (yyyy-MM-dd), not UTC instants.
@@ -95,7 +83,8 @@ export function daysUntilExamDate(examDate: string, now: Date = new Date()): num
     targetDate.getUTCFullYear() !== year ||
     targetDate.getUTCMonth() !== month - 1 ||
     targetDate.getUTCDate() !== day
-  ) return 0;
+  )
+    return 0;
 
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Colombo",

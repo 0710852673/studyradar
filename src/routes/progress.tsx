@@ -1,15 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { endOfWeek, format, startOfWeek, subWeeks } from "date-fns";
 import { Flame, Target, TrendingUp } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AppShell } from "@/components/studyos/AppShell";
 import { EmptyState, Panel, StatCard } from "@/components/studyos/Primitives";
 import { useStudyOS } from "@/lib/studyos/store";

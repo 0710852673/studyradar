@@ -50,10 +50,14 @@ export function PublicHeader() {
           ) : (
             <>
               <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-                <Link to="/auth" search={{ mode: "signin" }}>Sign in</Link>
+                <Link to="/auth" search={{ mode: "signin" }}>
+                  Sign in
+                </Link>
               </Button>
               <Button asChild size="sm" className="transition-transform hover:scale-[1.03]">
-                <Link to="/auth" search={{ mode: "signup" }}>Get Started</Link>
+                <Link to="/auth" search={{ mode: "signup" }}>
+                  Get Started
+                </Link>
               </Button>
             </>
           )}
