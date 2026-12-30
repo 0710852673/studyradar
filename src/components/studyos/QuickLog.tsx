@@ -101,14 +101,15 @@ export function LogForm({
     }
     setSaving(true);
     try {
-      const saved = kind === "waste"
-        ? await addWaste({ date: toKey(new Date()), minutes, reason: note.trim() || undefined })
-        : await addSession({
-            date: toKey(new Date()),
-            subject,
-            minutes,
-            note: note.trim() || undefined,
-          });
+      const saved =
+        kind === "waste"
+          ? await addWaste({ date: toKey(new Date()), minutes, reason: note.trim() || undefined })
+          : await addSession({
+              date: toKey(new Date()),
+              subject,
+              minutes,
+              note: note.trim() || undefined,
+            });
       if (!saved) return;
       toast.success(
         kind === "waste"
@@ -144,18 +145,18 @@ export function LogForm({
           Phone, social media, distractions — log it honestly. No waste today? That's fine, skip it.
         </p>
       ) : (
-      <div>
-        <p className="mb-2.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Subject
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {subjects.map((s) => (
-            <Chip key={s} active={s === subject} onClick={() => setSubject(s)}>
-              {s}
-            </Chip>
-          ))}
+        <div>
+          <p className="mb-2.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Subject
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {subjects.map((s) => (
+              <Chip key={s} active={s === subject} onClick={() => setSubject(s)}>
+                {s}
+              </Chip>
+            ))}
+          </div>
         </div>
-      </div>
       )}
 
       <div>

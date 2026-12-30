@@ -55,7 +55,12 @@ function SeniorPage() {
   return (
     <AppShell title="Ask a Senior" subtitle="Answers from students who already sat your paper">
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Verified seniors" value={SENIORS.length} hint="Identity checked by us" icon={GraduationCap} />
+        <StatCard
+          label="Verified seniors"
+          value={SENIORS.length}
+          hint="Identity checked by us"
+          icon={GraduationCap}
+        />
         <StatCard
           label="Questions answered"
           value={SENIORS.reduce((a, s) => a + s.answers, 0)}
@@ -63,7 +68,12 @@ function SeniorPage() {
           icon={CheckCircle2}
           accent
         />
-        <StatCard label="Typical reply" value="< 24h" hint="Most questions" icon={MessageCircleQuestion} />
+        <StatCard
+          label="Typical reply"
+          value="< 24h"
+          hint="Most questions"
+          icon={MessageCircleQuestion}
+        />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_18rem]">

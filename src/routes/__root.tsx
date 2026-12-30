@@ -90,7 +90,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { title: "Study Radar — Sri Lankan GCE O/L & A/L Study Tracker" },
-      { name: "description", content: "Plan study, track progress and understand your learning patterns with Study Radar, built for Sri Lankan GCE O/L and A/L students." },
+      {
+        name: "description",
+        content:
+          "Plan study, track progress and understand your learning patterns with Study Radar, built for Sri Lankan GCE O/L and A/L students.",
+      },
       { property: "og:site_name", content: "Study Radar" },
       { property: "og:locale", content: "en_LK" },
       { charSet: "utf-8" },
@@ -182,13 +186,25 @@ function Interstitial({
 }
 
 function Gate() {
-  const { ready, session, profile, isAdmin, isAdminPreviewData, settings, signOut, loadError, refresh } = useStudyOS();
+  const {
+    ready,
+    session,
+    profile,
+    isAdmin,
+    isAdminPreviewData,
+    settings,
+    signOut,
+    loadError,
+    refresh,
+  } = useStudyOS();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const isPublic = PUBLIC_PATHS.includes(pathname);
   const onAuth = pathname === "/auth";
   const onAdmin = pathname === "/admin";
-  const hiddenRoute = HIDDEN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  const hiddenRoute = HIDDEN_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
 
   useEffect(() => {
     if (!ready) return;
@@ -214,8 +230,18 @@ function Gate() {
         body="Your records have not been changed. Retry the connection, or sign out and try again later."
       >
         <div className="mt-5 flex justify-center gap-2">
-          <button onClick={() => void refresh()} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">Retry</button>
-          <button onClick={() => void signOut()} className="rounded-md border border-border px-4 py-2 text-sm hover:bg-accent">Sign out</button>
+          <button
+            onClick={() => void refresh()}
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+          >
+            Retry
+          </button>
+          <button
+            onClick={() => void signOut()}
+            className="rounded-md border border-border px-4 py-2 text-sm hover:bg-accent"
+          >
+            Sign out
+          </button>
         </div>
       </Interstitial>
     );
@@ -258,7 +284,6 @@ function Gate() {
     </>
   );
 }
-
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();

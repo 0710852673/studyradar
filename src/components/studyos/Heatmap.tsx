@@ -3,13 +3,7 @@ import { heatmapDays } from "@/lib/studyos/analytics";
 import type { StudySession } from "@/lib/studyos/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-const LEVELS = [
-  "bg-muted",
-  "bg-primary/25",
-  "bg-primary/45",
-  "bg-primary/70",
-  "bg-primary",
-];
+const LEVELS = ["bg-muted", "bg-primary/25", "bg-primary/45", "bg-primary/70", "bg-primary"];
 
 function level(minutes: number, goal: number) {
   if (minutes <= 0) return 0;

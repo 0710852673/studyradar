@@ -6,9 +6,15 @@ export const Route = createFileRoute("/resources")({
   head: () => ({
     meta: [
       { title: "Resource Hub — Study Radar" },
-      { name: "description", content: "Curated external learning resources for Sri Lankan O/L and A/L students." },
+      {
+        name: "description",
+        content: "Curated external learning resources for Sri Lankan O/L and A/L students.",
+      },
       { property: "og:title", content: "Resource Hub — Study Radar" },
-      { property: "og:description", content: "Find and suggest useful independent learning websites." },
+      {
+        property: "og:description",
+        content: "Find and suggest useful independent learning websites.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

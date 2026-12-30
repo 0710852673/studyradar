@@ -24,7 +24,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "1. Introduction",
     p: [
-      "These Terms & Conditions govern your access to and use of Study Radar (the \"Service\"), operated from Sri Lanka. By creating an account or using the Service you agree to these terms.",
+      'These Terms & Conditions govern your access to and use of Study Radar (the "Service"), operated from Sri Lanka. By creating an account or using the Service you agree to these terms.',
     ],
   },
   {
@@ -116,7 +116,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "16. Disclaimers and liability",
     p: [
-      "To the fullest extent permitted by applicable law, the Service is provided \"as is\" without warranties of any kind, and our liability for loss arising from your use of the Service is limited to the extent the law allows. Nothing in these terms excludes liability that cannot lawfully be excluded.",
+      'To the fullest extent permitted by applicable law, the Service is provided "as is" without warranties of any kind, and our liability for loss arising from your use of the Service is limited to the extent the law allows. Nothing in these terms excludes liability that cannot lawfully be excluded.',
     ],
   },
   {

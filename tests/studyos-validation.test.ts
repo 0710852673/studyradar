@@ -23,14 +23,40 @@ describe("Study Radar entry validation", () => {
 
   test("validates study and wasted-time entries", () => {
     expect(validateStudyEntry({ date: "2026-11-11", subject: "Physics", minutes: 60 })).toBeNull();
-    expect(validateStudyEntry({ date: "2026-02-30", subject: "Physics", minutes: 60 })).not.toBeNull();
+    expect(
+      validateStudyEntry({ date: "2026-02-30", subject: "Physics", minutes: 60 }),
+    ).not.toBeNull();
     expect(validateWasteEntry({ date: "2026-11-11", minutes: 30 })).toBeNull();
     expect(validateWasteEntry({ date: "2026-11-11", minutes: 1441 })).not.toBeNull();
   });
 
   test("prevents impossible marks and malformed exam names", () => {
-    expect(validateMarkEntry({ subject: "Physics", examName: "Term 2", date: "2026-11-11", marks: 72, total: 100 })).toBeNull();
-    expect(validateMarkEntry({ subject: "Physics", examName: "Term 2", date: "2026-11-11", marks: 101, total: 100 })).not.toBeNull();
-    expect(validateMarkEntry({ subject: "Physics", examName: "A", date: "2026-11-11", marks: 10, total: 20 })).not.toBeNull();
+    expect(
+      validateMarkEntry({
+        subject: "Physics",
+        examName: "Term 2",
+        date: "2026-11-11",
+        marks: 72,
+        total: 100,
+      }),
+    ).toBeNull();
+    expect(
+      validateMarkEntry({
+        subject: "Physics",
+        examName: "Term 2",
+        date: "2026-11-11",
+        marks: 101,
+        total: 100,
+      }),
+    ).not.toBeNull();
+    expect(
+      validateMarkEntry({
+        subject: "Physics",
+        examName: "A",
+        date: "2026-11-11",
+        marks: 10,
+        total: 20,
+      }),
+    ).not.toBeNull();
   });
 });

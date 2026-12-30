@@ -13,15 +13,23 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (body: Record<string, unknown>, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 
 function sourceIp(req: Request) {
   // Supabase's edge gateway appends the remote address to X-Forwarded-For.
   // Use the final hop to avoid trusting a client-supplied leading value.
   const forwarded = req.headers.get("x-forwarded-for");
-  const candidate = forwarded?.split(",").map((part) => part.trim()).filter(Boolean).at(-1)
-    ?? req.headers.get("x-real-ip")?.trim()
-    ?? "";
+  const candidate =
+    forwarded
+      ?.split(",")
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .at(-1) ??
+    req.headers.get("x-real-ip")?.trim() ??
+    "";
   if (!candidate || candidate.length > 64 || !/^[0-9a-fA-F:.]+$/.test(candidate)) return null;
   return candidate;
 }
@@ -33,7 +41,11 @@ Deno.serve(async (req) => {
   if (!ip) return json({ ok: true, recorded: false, reason: "Trusted source IP unavailable" });
 
   let body: { kind?: unknown };
-  try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: "Invalid JSON" }, 400);
+  }
   const kind = typeof body.kind === "string" ? body.kind : "";
   if (!allowed.has(kind)) return json({ error: "Unsupported security event" }, 400);
 
@@ -42,7 +54,9 @@ Deno.serve(async (req) => {
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anon || !service) return json({ error: "Security logger is not configured" }, 503);
 
-  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const admin = createClient(url, service, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   // Public unauthenticated attempts are accepted only for the allow-listed auth events.
   // A user ID is attached only when the bearer token independently verifies.
   let userId: string | null = null;
@@ -56,11 +70,17 @@ Deno.serve(async (req) => {
     userId = data.user?.id ?? null;
   }
 
-  const { count } = await admin.from("security_ip_events").select("id", { count: "exact", head: true })
-    .eq("ip_address", ip).gte("created_at", new Date(Date.now() - 60_000).toISOString());
+  const { count } = await admin
+    .from("security_ip_events")
+    .select("id", { count: "exact", head: true })
+    .eq("ip_address", ip)
+    .gte("created_at", new Date(Date.now() - 60_000).toISOString());
   if ((count ?? 0) >= 20) return json({ ok: true, recorded: false, reason: "Rate limited" }, 429);
 
-  await admin.from("security_ip_events").delete().lt("created_at", new Date(Date.now() - 30 * 86400_000).toISOString());
+  await admin
+    .from("security_ip_events")
+    .delete()
+    .lt("created_at", new Date(Date.now() - 30 * 86400_000).toISOString());
   const { error } = await admin.from("security_ip_events").insert({
     user_id: userId,
     event_kind: kind,

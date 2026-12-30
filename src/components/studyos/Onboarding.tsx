@@ -68,7 +68,6 @@ export function Onboarding() {
           : picked.length > 0
         : true;
 
-
   const finish = async () => {
     if (!track || saving) return;
     setSaving(true);
@@ -208,7 +207,6 @@ export function Onboarding() {
                 recommended={3}
               />
             </div>
-
           </div>
         ) : null}
 

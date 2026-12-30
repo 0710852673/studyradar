@@ -25,9 +25,11 @@ export function isValidDateKey(value: string): boolean {
   const month = Number(value.slice(5, 7));
   const day = Number(value.slice(8, 10));
   const parsed = new Date(Date.UTC(year, month - 1, day));
-  return parsed.getUTCFullYear() === year &&
+  return (
+    parsed.getUTCFullYear() === year &&
     parsed.getUTCMonth() === month - 1 &&
-    parsed.getUTCDate() === day;
+    parsed.getUTCDate() === day
+  );
 }
 
 export function validateMinutes(value: number): string | null {
@@ -58,11 +60,17 @@ export function validateWasteEntry(value: WasteEntryInput): string | null {
 
 export function validateMarkEntry(value: MarkEntryInput): string | null {
   const name = value.examName.trim();
-  if (name.length < 2 || name.length > 120) return "Exam name must be between 2 and 120 characters.";
+  if (name.length < 2 || name.length > 120)
+    return "Exam name must be between 2 and 120 characters.";
   if (!value.subject.trim() || value.subject.trim().length > 80) return "Choose a valid subject.";
   if (!isValidDateKey(value.date)) return "Choose a valid exam date.";
-  if (!Number.isFinite(value.marks) || !Number.isFinite(value.total) ||
-      value.marks < 0 || value.total <= 0 || value.marks > value.total) {
+  if (
+    !Number.isFinite(value.marks) ||
+    !Number.isFinite(value.total) ||
+    value.marks < 0 ||
+    value.total <= 0 ||
+    value.marks > value.total
+  ) {
     return "Marks must be between 0 and the total, and the total must be greater than 0.";
   }
   return null;

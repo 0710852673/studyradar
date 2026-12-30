@@ -85,8 +85,18 @@ function SkillLabPage() {
   return (
     <AppShell title="Skill lab" subtitle="Practical skills beside the syllabus">
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Tracks" value={TRACKS.length} hint="Short and finishable" icon={Sparkles} />
-        <StatCard label="Steps completed" value={`${done.length}/${total}`} hint="This device" icon={Target} />
+        <StatCard
+          label="Tracks"
+          value={TRACKS.length}
+          hint="Short and finishable"
+          icon={Sparkles}
+        />
+        <StatCard
+          label="Steps completed"
+          value={`${done.length}/${total}`}
+          hint="This device"
+          icon={Target}
+        />
         <StatCard label="Progress" value={`${pct}%`} hint="Across all tracks" accent />
       </div>
 

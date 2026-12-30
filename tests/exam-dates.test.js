@@ -22,7 +22,6 @@ describe("defaultExamDate", () => {
   });
 });
 
-
 describe("daysUntilExamDate", () => {
   test("uses the Asia/Colombo calendar, including its midnight boundary", () => {
     expect(daysUntilExamDate("2026-12-08", new Date("2026-12-07T18:29:00.000Z"))).toBe(1);

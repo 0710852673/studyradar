@@ -130,55 +130,203 @@ export interface AdminSnapshot {
 }
 
 export const EMPTY_SNAPSHOT: AdminSnapshot = {
-  profiles: [], sessions: [], wasted: [], marks: [], chapters: [], events: [], devices: [],
-roles: [], achievements: [], audit: [], contacts: [], feedback: [], suggestions: [],
-  resources: [], referrals: [],
+  profiles: [],
+  sessions: [],
+  wasted: [],
+  marks: [],
+  chapters: [],
+  events: [],
+  devices: [],
+  roles: [],
+  achievements: [],
+  audit: [],
+  contacts: [],
+  feedback: [],
+  suggestions: [],
+  resources: [],
+  referrals: [],
 };
 
-const PROFILE_COLUMNS = "id,name,email,track,exam_year,exam_date,stream,subjects,daily_target_hours,onboarded,avatar_url,city,district,school,grade,bio,suspended,suspended_reason,suspended_at,is_demo,terms_accepted_at,last_seen_at,created_at";
+const PROFILE_COLUMNS =
+  "id,name,email,track,exam_year,exam_date,stream,subjects,daily_target_hours,onboarded,avatar_url,city,district,school,grade,bio,suspended,suspended_reason,suspended_at,is_demo,terms_accepted_at,last_seen_at,created_at";
 const DEVICE_COLUMNS = "id,user_id,kind,path,platform,created_at";
 
 /** All admin reads are checked together; partial data is never presented as a complete platform snapshot. */
 export async function loadSnapshot(): Promise<AdminSnapshot> {
-  const [p, s, w, m, c, e, d, r, a, audit, contacts, feedback, suggestions, resources, referrals] = await Promise.all([
-    fetchAllPages((from, to) => supabase.from("profiles").select(PROFILE_COLUMNS).order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("study_sessions").select("*").order("date", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("wasted_time").select("*").order("date", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("marks").select("*").order("date", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("chapters").select("id,user_id,subject,title,status").order("user_id", { ascending: true }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("security_events").select("id,user_id,kind,severity,email,detail,path,created_at").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("device_events").select(DEVICE_COLUMNS).order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("user_roles").select("user_id,role").order("user_id", { ascending: true }).order("role", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("achievement_awards").select("*").order("awarded_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("admin_audit_events").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("contact_messages").select("id,status,created_at").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("feedback").select("id,status,created_at").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("resource_suggestions").select("id,status,created_at").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("resources").select("id,status,created_at").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-    fetchAllPages((from, to) => supabase.from("referral_signups").select("id,referrer_id,referred_user_id,created_at").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-  ]);
+  const [p, s, w, m, c, e, d, r, a, audit, contacts, feedback, suggestions, resources, referrals] =
+    await Promise.all([
+      fetchAllPages((from, to) =>
+        supabase
+          .from("profiles")
+          .select(PROFILE_COLUMNS)
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("study_sessions")
+          .select("*")
+          .order("date", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("wasted_time")
+          .select("*")
+          .order("date", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("marks")
+          .select("*")
+          .order("date", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("chapters")
+          .select("id,user_id,subject,title,status")
+          .order("user_id", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("security_events")
+          .select("id,user_id,kind,severity,email,detail,path,created_at")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("device_events")
+          .select(DEVICE_COLUMNS)
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("user_roles")
+          .select("user_id,role")
+          .order("user_id", { ascending: true })
+          .order("role", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("achievement_awards")
+          .select("*")
+          .order("awarded_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("admin_audit_events")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("contact_messages")
+          .select("id,status,created_at")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("feedback")
+          .select("id,status,created_at")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("resource_suggestions")
+          .select("id,status,created_at")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("resources")
+          .select("id,status,created_at")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllPages((from, to) =>
+        supabase
+          .from("referral_signups")
+          .select("id,referrer_id,referred_user_id,created_at")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+    ]);
   const results = [
-    ["profiles", p], ["sessions", s], ["wasted time", w], ["marks", m], ["chapters", c],
-    ["security events", e], ["activity", d], ["roles", r], ["achievements", a], ["admin audit", audit],
-    ["contacts", contacts], ["feedback", feedback], ["suggestions", suggestions], ["resources", resources], ["referrals", referrals],
+    ["profiles", p],
+    ["sessions", s],
+    ["wasted time", w],
+    ["marks", m],
+    ["chapters", c],
+    ["security events", e],
+    ["activity", d],
+    ["roles", r],
+    ["achievements", a],
+    ["admin audit", audit],
+    ["contacts", contacts],
+    ["feedback", feedback],
+    ["suggestions", suggestions],
+    ["resources", resources],
+    ["referrals", referrals],
   ] as const;
-  const failures = results.filter(([, result]) => result.error).map(([name, result]) => `${name}: ${result.error?.message ?? "unknown error"}`);
-  if (failures.length) throw new Error(`Some admin data could not be loaded. ${failures.join(" · ")}`);
+  const failures = results
+    .filter(([, result]) => result.error)
+    .map(([name, result]) => `${name}: ${result.error?.message ?? "unknown error"}`);
+  if (failures.length)
+    throw new Error(`Some admin data could not be loaded. ${failures.join(" · ")}`);
   return {
-    profiles: (p.data ?? []) as AdminProfile[], sessions: (s.data ?? []) as AdminSession[],
-    wasted: (w.data ?? []) as AdminWaste[], marks: (m.data ?? []) as AdminMark[],
-    chapters: (c.data ?? []) as AdminChapter[], events: (e.data ?? []) as AdminEvent[],
-    devices: (d.data ?? []) as AdminDevice[], roles: (r.data ?? []) as AdminRole[],
-    achievements: (a.data ?? []) as AdminAchievement[], audit: (audit.data ?? []) as AdminAudit[],
-    contacts: (contacts.data ?? []) as AdminOperation[], feedback: (feedback.data ?? []) as AdminOperation[],
-    suggestions: (suggestions.data ?? []) as AdminOperation[], resources: (resources.data ?? []) as AdminOperation[],
+    profiles: (p.data ?? []) as AdminProfile[],
+    sessions: (s.data ?? []) as AdminSession[],
+    wasted: (w.data ?? []) as AdminWaste[],
+    marks: (m.data ?? []) as AdminMark[],
+    chapters: (c.data ?? []) as AdminChapter[],
+    events: (e.data ?? []) as AdminEvent[],
+    devices: (d.data ?? []) as AdminDevice[],
+    roles: (r.data ?? []) as AdminRole[],
+    achievements: (a.data ?? []) as AdminAchievement[],
+    audit: (audit.data ?? []) as AdminAudit[],
+    contacts: (contacts.data ?? []) as AdminOperation[],
+    feedback: (feedback.data ?? []) as AdminOperation[],
+    suggestions: (suggestions.data ?? []) as AdminOperation[],
+    resources: (resources.data ?? []) as AdminOperation[],
     referrals: (referrals.data ?? []) as AdminReferral[],
   };
 }
 
 /** Explicit full-backup action re-fetches every profile column at download time. */
 export async function createFullBackup(snap: AdminSnapshot) {
-  const { data, error } = await fetchAllPages((from, to) => supabase.from("profiles").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to));
+  const { data, error } = await fetchAllPages((from, to) =>
+    supabase
+      .from("profiles")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
   if (error) throw new Error(`Backup could not read profiles: ${error.message}`);
   return { exportedAt: new Date().toISOString(), ...snap, profiles: data ?? [] };
 }
@@ -229,9 +377,13 @@ export function activeWithin(sessions: AdminSession[], days: number) {
   const now = new Date();
   const since = colomboDateKeyMinusDays(now, Math.max(0, days - 1));
   const today = colomboDateKey(now);
-  return new Set(sessions.filter((s) => s.date >= since && s.date <= today).map((s) => s.user_id)).size;
+  return new Set(sessions.filter((s) => s.date >= since && s.date <= today).map((s) => s.user_id))
+    .size;
 }
-export function dailyMinutes<T extends { date: string; minutes: number }>(sessions: T[], days: number) {
+export function dailyMinutes<T extends { date: string; minutes: number }>(
+  sessions: T[],
+  days: number,
+) {
   const map = new Map<string, number>();
   for (const s of sessions) map.set(s.date, (map.get(s.date) ?? 0) + s.minutes);
   return Array.from({ length: days }, (_, i) => {
@@ -241,7 +393,10 @@ export function dailyMinutes<T extends { date: string; minutes: number }>(sessio
 }
 export function dailySignups(profiles: AdminProfile[], days: number) {
   const map = new Map<string, number>();
-  for (const p of profiles) { const date = dayKey(p.created_at); if (date) map.set(date, (map.get(date) ?? 0) + 1); }
+  for (const p of profiles) {
+    const date = dayKey(p.created_at);
+    if (date) map.set(date, (map.get(date) ?? 0) + 1);
+  }
   return Array.from({ length: days }, (_, i) => {
     const date = dayKey(new Date(Date.now() - (days - 1 - i) * 864e5));
     return { date, count: map.get(date) ?? 0 };
@@ -258,17 +413,26 @@ export function countBy<T>(rows: T[], pick: (row: T) => string | null | undefine
 }
 
 export type PdfReportSection = { heading: string; rows: string[][] };
-const escapePdfHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
+const escapePdfHtml = (value: unknown) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!,
+  );
 
 /** Browser-native print flow produces a real PDF via Save as PDF and works without a server upload. */
 export function openPdfReport(title: string, subtitle: string, sections: PdfReportSection[]) {
   const popup = window.open("", "_blank");
   if (!popup) return false;
-  const body = sections.map((section) => `
+  const body = sections
+    .map(
+      (section) => `
     <section><h2>${escapePdfHtml(section.heading)}</h2>
     <table><tbody>${section.rows.map((row) => `<tr><th>${escapePdfHtml(row[0])}</th><td>${escapePdfHtml(row[1])}</td></tr>`).join("")}</tbody></table></section>
-  `).join("");
-  popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapePdfHtml(title)}</title>
+  `,
+    )
+    .join("");
+  popup.document
+    .write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapePdfHtml(title)}</title>
   <style>
     @page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#17212b;margin:0;font-size:11px;line-height:1.5}
     header{border-bottom:3px solid #22c997;padding-bottom:14px;margin-bottom:20px}header p{margin:0;color:#64748b;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
@@ -284,6 +448,7 @@ export function openPdfReport(title: string, subtitle: string, sections: PdfRepo
 /** Sum durations, never count entries and format the count as minutes. */
 export function minutesBySubject(rows: { subject: string; minutes: number }[]): [string, number][] {
   const totals = new Map<string, number>();
-  for (const row of rows) totals.set(row.subject, (totals.get(row.subject) ?? 0) + Number(row.minutes));
+  for (const row of rows)
+    totals.set(row.subject, (totals.get(row.subject) ?? 0) + Number(row.minutes));
   return [...totals.entries()].sort((a, b) => b[1] - a[1]);
 }

@@ -14,8 +14,8 @@ export function SiteFooter() {
             <span className="font-display text-lg font-semibold tracking-tight">Study Radar</span>
           </div>
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-            A study tracker built for Sri Lankan GCE O/L and A/L students. Hours, streaks, marks
-            and syllabus — in one calm dashboard.
+            A study tracker built for Sri Lankan GCE O/L and A/L students. Hours, streaks, marks and
+            syllabus — in one calm dashboard.
           </p>
         </div>
 
@@ -90,7 +90,6 @@ export function SiteFooter() {
             </li>
           </ul>
         </div>
-
       </div>
 
       <div className="border-t border-border px-5 py-5 text-center text-xs text-muted-foreground sm:px-8">

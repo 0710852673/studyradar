@@ -63,13 +63,18 @@ export const restoreBackup = createServerFn({ method: "POST" })
     for (const [table, rows] of plan) {
       const clean = rows
         .filter((r) => typeof r.id === "string" && uuid.test(r.id) && typeof r.user_id === "string")
-        .map((r): Row => Object.fromEntries(COLS[table].filter((c) => c in r).map((c) => [c, r[c]])));
+        .map((r): Row =>
+          Object.fromEntries(COLS[table].filter((c) => c in r).map((c) => [c, r[c]])),
+        );
       const owned = clean.filter((r) => users.has(r.user_id as string));
       const ids = owned.map((r) => r.id as string);
 
       const existing = new Set<string>();
       for (let i = 0; i < ids.length; i += 500) {
-        const { data: got } = await db.from(table).select("id").in("id", ids.slice(i, i + 500));
+        const { data: got } = await db
+          .from(table)
+          .select("id")
+          .in("id", ids.slice(i, i + 500));
         (got ?? []).forEach((g: { id: string }) => existing.add(g.id));
       }
       const fresh = owned.filter((r) => !existing.has(r.id as string));
@@ -78,7 +83,9 @@ export const restoreBackup = createServerFn({ method: "POST" })
       if (!data.dryRun) {
         for (let i = 0; i < fresh.length; i += 500) {
           const chunk = fresh.slice(i, i + 500);
-          const { error } = await db.from(table).upsert(chunk, { onConflict: "id", ignoreDuplicates: true });
+          const { error } = await db
+            .from(table)
+            .upsert(chunk, { onConflict: "id", ignoreDuplicates: true });
           if (error) throw new Error(`${table}: ${error.message}`);
           inserted += chunk.length;
         }

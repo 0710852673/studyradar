@@ -22,7 +22,14 @@ export const Route = createFileRoute("/learn")({
   component: LearnPage,
 });
 
-const TOPICS = ["All", "Exam technique", "Revision", "Time management", "Memory", "Wellbeing"] as const;
+const TOPICS = [
+  "All",
+  "Exam technique",
+  "Revision",
+  "Time management",
+  "Memory",
+  "Wellbeing",
+] as const;
 
 const ITEMS = [
   {

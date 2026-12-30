@@ -32,11 +32,7 @@ export function totalMinutes(sessions: StudySession[]): number {
   return sessions.reduce((a, s) => a + s.minutes, 0);
 }
 
-export function sessionsBetween(
-  sessions: StudySession[],
-  from: Date,
-  to: Date,
-): StudySession[] {
+export function sessionsBetween(sessions: StudySession[], from: Date, to: Date): StudySession[] {
   const a = toKey(from);
   const b = toKey(to);
   return sessions.filter((s) => s.date >= a && s.date <= b);
@@ -88,13 +84,11 @@ export function consistencyPct(sessions: StudySession[], days = 30): number {
 
 export function dailySeries(sessions: StudySession[], days: number) {
   const map = minutesByDay(sessions);
-  return eachDayOfInterval({ start: subDays(new Date(), days - 1), end: new Date() }).map(
-    (d) => ({
-      key: toKey(d),
-      label: format(d, days > 40 ? "d MMM" : "EEE"),
-      hours: Math.round(hrs(map.get(toKey(d)) ?? 0) * 10) / 10,
-    }),
-  );
+  return eachDayOfInterval({ start: subDays(new Date(), days - 1), end: new Date() }).map((d) => ({
+    key: toKey(d),
+    label: format(d, days > 40 ? "d MMM" : "EEE"),
+    hours: Math.round(hrs(map.get(toKey(d)) ?? 0) * 10) / 10,
+  }));
 }
 
 export function monthlySeries(sessions: StudySession[], months = 12) {
@@ -140,8 +134,7 @@ export function forecast(sessions: StudySession[], profile: Profile) {
     projected: Math.round(projected),
     target: Math.round(target),
     onTrack: avgPerDay >= profile.dailyGoalHours * 0.9,
-    requiredPerDay:
-      daysLeft > 0 ? Math.round(((target - done) / daysLeft) * 10) / 10 : 0,
+    requiredPerDay: daysLeft > 0 ? Math.round(((target - done) / daysLeft) * 10) / 10 : 0,
   };
 }
 

@@ -65,9 +65,7 @@ function SubjectsPage() {
                 <div className="mt-4 flex items-end justify-between">
                   <div>
                     <p className="num text-2xl font-semibold">{fmtHours(r.total)}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {fmtHours(r.week)} this week
-                    </p>
+                    <p className="text-xs text-muted-foreground">{fmtHours(r.week)} this week</p>
                   </div>
                   <span className="num text-sm font-semibold text-primary">{r.pct}%</span>
                 </div>

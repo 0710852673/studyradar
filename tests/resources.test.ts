@@ -3,7 +3,9 @@ import { normalizeWebUrl, resourceUrlKey, splitSubjects } from "../src/lib/study
 
 describe("Resource Hub input helpers", () => {
   test("normalizes valid HTTP and HTTPS links and removes fragments", () => {
-    expect(normalizeWebUrl(" https://example.com/notes#chapter-1 ")).toBe("https://example.com/notes");
+    expect(normalizeWebUrl(" https://example.com/notes#chapter-1 ")).toBe(
+      "https://example.com/notes",
+    );
     expect(normalizeWebUrl("http://example.org/papers/")).toBe("http://example.org/papers/");
   });
 
@@ -26,6 +28,8 @@ describe("Resource Hub input helpers", () => {
       "Chemistry",
       "Maths",
     ]);
-    expect(splitSubjects(Array.from({ length: 15 }, (_, index) => `Subject ${index}`).join(","))).toHaveLength(12);
+    expect(
+      splitSubjects(Array.from({ length: 15 }, (_, index) => `Subject ${index}`).join(",")),
+    ).toHaveLength(12);
   });
 });

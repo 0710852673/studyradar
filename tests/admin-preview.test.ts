@@ -14,17 +14,18 @@ const fakeWindow = {
   },
 };
 
-const profile = (track: "OL" | "AL") => ({
-  id: "admin-preview:test:" + track,
-  name: "Sample " + track,
-  track,
-  examYear: 2027,
-  examDate: "2027-11-01",
-  subjects: track === "OL" ? ["Mathematics", "Science"] : ["Physics", "Chemistry"],
-  dailyGoalHours: 6,
-  weeklyGoalHours: 42,
-  onboarded: true,
-}) as any;
+const profile = (track: "OL" | "AL") =>
+  ({
+    id: "admin-preview:test:" + track,
+    name: "Sample " + track,
+    track,
+    examYear: 2027,
+    examDate: "2027-11-01",
+    subjects: track === "OL" ? ["Mathematics", "Science"] : ["Physics", "Chemistry"],
+    dailyGoalHours: 6,
+    weeklyGoalHours: 42,
+    onboarded: true,
+  }) as any;
 
 describe("admin preview isolation", () => {
   beforeEach(() => {
@@ -40,8 +41,12 @@ describe("admin preview isolation", () => {
     const al = loadAdminPersonalPreview("admin-1", profile("AL"));
     expect(ol.sessions.length).toBeGreaterThan(0);
     expect(al.sessions.length).toBeGreaterThan(0);
-    expect(ol.sessions.every((row) => row.subject === "Mathematics" || row.subject === "Science")).toBe(true);
-    expect(al.sessions.every((row) => row.subject === "Physics" || row.subject === "Chemistry")).toBe(true);
+    expect(
+      ol.sessions.every((row) => row.subject === "Mathematics" || row.subject === "Science"),
+    ).toBe(true);
+    expect(
+      al.sessions.every((row) => row.subject === "Physics" || row.subject === "Chemistry"),
+    ).toBe(true);
     expect(storage.size).toBe(2);
   });
 
@@ -50,8 +55,12 @@ describe("admin preview isolation", () => {
     const al = loadAdminPersonalPreview("admin-1", profile("AL"));
     saveAdminPersonalPreview("admin-1", "OL", { ...ol, sessions: [] });
     expect(loadAdminPersonalPreview("admin-1", profile("OL")).sessions).toHaveLength(0);
-    expect(loadAdminPersonalPreview("admin-1", profile("AL")).sessions.length).toBe(al.sessions.length);
+    expect(loadAdminPersonalPreview("admin-1", profile("AL")).sessions.length).toBe(
+      al.sessions.length,
+    );
     resetAdminPersonalPreview("admin-1", "OL");
-    expect(loadAdminPersonalPreview("admin-1", profile("AL")).sessions.length).toBe(al.sessions.length);
+    expect(loadAdminPersonalPreview("admin-1", profile("AL")).sessions.length).toBe(
+      al.sessions.length,
+    );
   });
 });

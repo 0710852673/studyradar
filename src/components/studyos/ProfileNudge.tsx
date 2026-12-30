@@ -29,8 +29,7 @@ export function ProfileNudge() {
   if (!profile.school?.trim()) missing.push("your school");
   if (!profile.grade?.trim()) missing.push("your grade");
   if (!profile.subjects.length) missing.push("your subjects");
-  if (!profile.dailyGoalHours || profile.dailyGoalHours <= 0)
-    missing.push("your daily study goal");
+  if (!profile.dailyGoalHours || profile.dailyGoalHours <= 0) missing.push("your daily study goal");
   if (!profile.onboarded) missing.push("finish onboarding");
   if (missing.length === 0) return null;
 
@@ -62,7 +61,9 @@ export function ProfileNudge() {
       <div className="mt-3">
         <div className="mb-1.5 flex justify-between text-[11px] text-muted-foreground">
           <span>Study profile</span>
-          <span>{completedFields}/{requiredFields} essentials</span>
+          <span>
+            {completedFields}/{requiredFields} essentials
+          </span>
         </div>
         <Progress value={(completedFields / requiredFields) * 100} className="h-1.5" />
       </div>

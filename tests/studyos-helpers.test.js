@@ -21,12 +21,8 @@ describe("resource URL helpers", () => {
   });
 
   test("normalizes duplicate keys independent of scheme, case and trailing slash", () => {
-    expect(resourceUrlKey("https://Example.com/Path/#section")).toBe(
-      "example.com/path",
-    );
-    expect(resourceUrlKey("http://example.com/path///")).toBe(
-      "example.com/path",
-    );
+    expect(resourceUrlKey("https://Example.com/Path/#section")).toBe("example.com/path");
+    expect(resourceUrlKey("http://example.com/path///")).toBe("example.com/path");
   });
 
   test("splits, trims, deduplicates and caps subject lists", () => {

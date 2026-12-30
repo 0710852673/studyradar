@@ -88,7 +88,12 @@ function PathwayPage() {
   return (
     <AppShell title="Career pathways" subtitle="Where your stream can take you after A/L">
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Streams mapped" value={STREAMS.length} hint="Sri Lankan A/L" icon={Compass} />
+        <StatCard
+          label="Streams mapped"
+          value={STREAMS.length}
+          hint="Sri Lankan A/L"
+          icon={Compass}
+        />
         <StatCard
           label="Courses listed"
           value={STREAMS.reduce((a, s) => a + s.courses.length, 0)}

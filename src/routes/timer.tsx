@@ -34,7 +34,11 @@ const clock = (sec: number) => {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const r = s % 60;
-  return [h > 0 ? String(h).padStart(2, "0") : null, String(m).padStart(2, "0"), String(r).padStart(2, "0")]
+  return [
+    h > 0 ? String(h).padStart(2, "0") : null,
+    String(m).padStart(2, "0"),
+    String(r).padStart(2, "0"),
+  ]
     .filter(Boolean)
     .join(":");
 };
@@ -133,9 +137,7 @@ function TimerPage() {
             </svg>
             <div className="text-center">
               <div className="num text-5xl font-semibold">{clock(remaining)}</div>
-              <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
-                {mode}
-              </p>
+              <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">{mode}</p>
             </div>
           </div>
 
@@ -162,7 +164,12 @@ function TimerPage() {
           ) : null}
 
           <div className="mt-7 flex items-center justify-center gap-3">
-            <Button variant="secondary" size="icon" className="h-12 w-12 rounded-full" onClick={reset}>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="h-12 w-12 rounded-full"
+              onClick={reset}
+            >
               <RotateCcw className="h-4 w-4" />
             </Button>
             <Button

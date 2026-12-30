@@ -16,10 +16,6 @@ export async function recordActivity(
 }
 
 /** Kept as a no-op for existing call sites while the feature remains disabled. */
-export function recordVisitOnce(
-  _path: string,
-  _userId: string | null,
-  _email?: string | null,
-) {
+export function recordVisitOnce(_path: string, _userId: string | null, _email?: string | null) {
   return;
 }

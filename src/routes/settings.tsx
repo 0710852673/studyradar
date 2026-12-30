@@ -74,9 +74,18 @@ function Field({
   );
 }
 
-
 function ProfilePage() {
-  const { profile, user, avatarSrc, updateProfile, uploadAvatar, signOut, ready, loadError, refresh } = useStudyOS();
+  const {
+    profile,
+    user,
+    avatarSrc,
+    updateProfile,
+    uploadAvatar,
+    signOut,
+    ready,
+    loadError,
+    refresh,
+  } = useStudyOS();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -87,14 +96,29 @@ function ProfilePage() {
   if (!profile) {
     return (
       <AppShell title="Profile" subtitle={user?.email ?? "Your account"}>
-        <div className="mx-auto max-w-xl rounded-2xl border border-border bg-card p-6 text-center" role={loadError ? "alert" : "status"}>
+        <div
+          className="mx-auto max-w-xl rounded-2xl border border-border bg-card p-6 text-center"
+          role={loadError ? "alert" : "status"}
+        >
           <h2 className="font-display text-lg font-semibold">
-            {!ready ? "Loading your profile…" : loadError ? "Your profile could not be loaded" : "Your profile is not available yet"}
+            {!ready
+              ? "Loading your profile…"
+              : loadError
+                ? "Your profile could not be loaded"
+                : "Your profile is not available yet"}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            {loadError || (!ready ? "Your account details are being retrieved." : "Try refreshing your account data. If this keeps happening, contact support.")}
+            {loadError ||
+              (!ready
+                ? "Your account details are being retrieved."
+                : "Try refreshing your account data. If this keeps happening, contact support.")}
           </p>
-          <Button className="mt-4" variant="outline" onClick={() => void refresh()} disabled={!ready}>
+          <Button
+            className="mt-4"
+            variant="outline"
+            onClick={() => void refresh()}
+            disabled={!ready}
+          >
             Try again
           </Button>
         </div>
@@ -153,7 +177,6 @@ function ProfilePage() {
     const subjects = profile.track === "AL" ? next : [...OL_COMPULSORY, ...next];
     void updateProfile({ subjects });
   };
-
 
   return (
     <AppShell title="Profile" subtitle={user?.email ?? "Your account"}>
@@ -317,7 +340,6 @@ function ProfilePage() {
             />
           </div>
         </Panel>
-
 
         <Panel title="Password">
           <form onSubmit={changePassword} className="space-y-3">
