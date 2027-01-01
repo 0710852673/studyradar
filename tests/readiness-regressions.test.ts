@@ -70,3 +70,27 @@ test("pending security hardening restricts insert columns and attribution", () =
   expect(sql).toContain("AND user_id IS NULL");
   expect(sql).not.toMatch(/GRANT INSERT\([^)]*(?:email|user_id|severity)/i);
 });
+
+test("notification read state is explicit and never silently downgraded", () => {
+  const source = readFileSync("src/components/studyos/Notifications.tsx", "utf8");
+  expect(source).not.toContain("if (!open) void markRead()");
+  expect(source).toContain("if (!durable && !preview)");
+  expect(source).toContain("request !== latestRequest");
+  expect(source).toContain("alive && request === latestRequest");
+});
+
+test("consolidated migration retains authenticated award and owner-only notice paths", () => {
+  const sql = readFileSync(
+    "supabase/migrations/20270101120000_durable_achievements_notifications.sql",
+    "utf8",
+  );
+  expect(sql).toContain(
+    "ON CONFLICT ON CONSTRAINT achievement_awards_user_id_achievement_id_key DO NOTHING",
+  );
+  expect(sql).toContain("UNIQUE (user_id, source_key)");
+  expect(sql).toContain("GRANT SELECT ON public.notifications TO authenticated");
+  expect(sql).toContain(
+    "REVOKE ALL ON FUNCTION public.get_my_notification_history() FROM PUBLIC, anon",
+  );
+  expect(sql).not.toMatch(/(?:DELETE FROM|TRUNCATE TABLE|DROP TABLE|http_post|cron.schedule)/i);
+});

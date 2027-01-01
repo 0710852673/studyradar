@@ -30,19 +30,21 @@ function useNotices(userId: string | null, preview: boolean, sessions: unknown) 
     setUnread(userId ? getNotices(userId).filter((notice) => !notice.read).length : 0);
     if (!userId || preview) return;
     let loaded = false;
+    let latestRequest = 0;
     const load = async () => {
+      const request = ++latestRequest;
       try {
         const result = await supabase.rpc("get_my_notification_history" as never);
         if (result.error) throw result.error;
         const history = parseNoticeHistory(result.data);
-        if (!alive) return;
+        if (!alive || request !== latestRequest) return;
         loaded = true;
         setList(history.notices);
         setUnread(history.unread);
         setDurable(true);
         setHistoryError(false);
       } catch {
-        if (alive) {
+        if (alive && request === latestRequest) {
           setHistoryError(true);
           if (!loaded) {
             setList([...getNotices(userId)]);
@@ -66,6 +68,10 @@ function useNotices(userId: string | null, preview: boolean, sessions: unknown) 
   }, [userId, preview, sessions, refresh]);
   const markRead = async () => {
     if (!userId) return;
+    if (!durable && !preview) {
+      setHistoryError(true);
+      return;
+    }
     if (!durable) {
       markAllRead(userId);
       setList([...getNotices(userId)]);
@@ -232,11 +238,7 @@ export function NotificationBell({ className }: { className?: string }) {
   if (!userId) return null;
 
   return (
-    <Popover
-      onOpenChange={(open) => {
-        if (!open) void markRead();
-      }}
-    >
+    <Popover>
       <PopoverTrigger asChild>
         <button
           aria-label="Notifications"
@@ -267,8 +269,8 @@ export function NotificationBell({ className }: { className?: string }) {
             role="status"
             className="border-b border-border px-4 py-3 text-xs text-muted-foreground"
           >
-            Notification history could not sync. Existing device notices are preserved; read state
-            is device-only until history is available.
+            Notification history could not sync. Existing notices are preserved. Please retry by
+            reopening this page; account read state has not been changed.
           </p>
         ) : null}
         {durable ? (

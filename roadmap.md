@@ -97,3 +97,17 @@ This section supersedes the earlier statements above that said the current Lovab
 - [ ] Owner-approved backup and schema application: live award saving and durable notice state remain blocked.
 - [ ] Visitor provider integration and security correlation remain disabled pending verified configuration and privacy review.
 - [ ] Email provider/sender and opt-in delivery are absent; sending remains disabled.
+
+
+## Focused completion — 2027-01-01
+
+- [x] Confirm workspace HEAD matches GitHub main `9486045` and inspect live award RPC, event policies and migration history read-only.
+- [x] Prepare one additive source migration for named-constraint milestone awards, owner-only notification history/read state and minimal failed-sign-in grants. **Not applied.**
+- [x] Make reading notifications explicit; prevent failed synchronization from silently marking account notices read only on one device; reject stale concurrent history responses.
+- [ ] Reconcile edited Drizzle 0004, missing snapshot and pending 0009/0010 before applying any new migration. Application would otherwise run unrelated pending changes.
+- [ ] Verify durable awards, cross-account RLS and notification persistence in an approved isolated database rehearsal.
+- [ ] Email delivery: no sender domain/provider is configured; disabled function remains disabled.
+- [ ] Visitor trends/account event restoration: no verified aggregate provider connection; keep new collection disabled rather than infer visitors from historical account records.
+
+- [x] Isolated browser checks at 390/768/1280: minimal signup, intercepted student sign-in, notification open/close without read mutation, explicit mark-all-read, persistence after reload, account Settings link and no Admin dropdown item; no overflow/page errors observed.
+- [x] Final suite: 80 tests passed; automatic typecheck/build OK; production build passed; focused lint clean; dependency audit clean. CI lint: 0 errors/14 existing warnings. Standard lint remains 1,847 existing errors/14 warnings; no broad formatting rewrite attempted.
